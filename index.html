@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Island Royale</title>
-<meta name="claude:search" content="Island Royale is a third-person 3D battle royale game in the browser. Drop onto a procedural island, loot chests, build walls, floors and ramps, fight 11 bots and outlast the shrinking storm. Inspired by Fortnite.">
+<meta name="claude:search" content="Island Royale is a third-person 3D battle royale game in the browser. Drop onto a procedural island, loot chests, build walls, floors and ramps, fight 11 bots and outlast the shrinking storm. Lobby toggles let you set Q to aim and Tab to build. Inspired by Fortnite.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101830;font-family:Impact,'Arial Black',sans-serif;color:#fff;user-select:none}
@@ -41,7 +41,9 @@ h1 span{color:#ffe14a}
 <canvas id="gl"></canvas>
 <div id="lobby"><h1>ISLAND <span>ROYALE</span></h1><p style="font:20px Arial">Drop in. Loot. Build. Outlast 11 bots.</p>
 <button class="btn" id="play">PLAY</button><div><button class="btn" id="edtog" style="font-size:22px;padding:8px 36px;margin:0 0 12px;background:#7ee08a;box-shadow:0 5px 0 #3b8f48">SIMPLE EDIT: ON (hold 0.7s)</button></div>
-<div class="help">WASD move · Shift sprint · Space jump · C crouch · Mouse aim/shoot (hold right-click to zoom) · Scroll wheel: switch weapon (or build material in build mode) · R reload · E loot / chop trees / mine rocks · 1-4 weapons · 5 medkit · 6 shield potion · <b>Q build mode</b> (1-4 = wall/floor/ramp/roof, left-click place, right-click remove, F edit (Simple Edit ON: aim at a zone, press F; OFF: 3x3 grid)) · M full map. Click the game to capture the mouse.<br><b>PlayStation Builder Pro layout (Xbox pads use the same positions; pair it, then press any button):</b> Hold L2 aim · R2 fire · R1/L1 next/prev weapon · Triangle harvest tree/rock (or last weapon) · Square reload / interact · Circle tap = build mode, hold 0.7s on a build = edit (Simple Edit applies the aimed preset, hold again to restore) · In build mode: R2 wall, R1 floor, L2 stairs, L1 roof (hold to turbo build), D-pad ← material, R3 rotate piece · Grid edit (Simple Edit OFF): R2 select tiles, Circle confirm, R3 reset · X jump · R3 crouch · L3 sprint · D-pad ↑ map · D-pad ←/→ medkit/shield · Options pause (keyboard: P, T rotates).<span style="display:none"> L-stick move · R-stick look · RT fire · LT aim · A jump · B crouch · X reload / interact · Y build mode · L3 sprint · LB/RB switch weapon (or piece in build) · D-pad ↑↓ material · ← medkit · → shield · Back map. Build: RT place, LT remove, R3 edit (RT/drag select tiles, R3 confirm, LT cancel).</span></div></div>
+<div><button class="btn" id="qaim" style="font-size:22px;padding:8px 36px;margin:0 0 12px;background:#e07e7e;box-shadow:0 5px 0 #8f3b3b">Q = AIM: OFF</button>
+<button class="btn" id="tabb" style="font-size:22px;padding:8px 36px;margin:0 0 12px;background:#e07e7e;box-shadow:0 5px 0 #8f3b3b">TAB = BUILD: OFF</button></div>
+<div class="help">WASD move · Shift sprint · Space jump · C crouch · Mouse aim/shoot (hold right-click to zoom) · Scroll wheel: switch weapon (or build material in build mode) · R reload · E loot / chop trees / mine rocks · 1-4 weapons · 5 medkit · 6 shield potion · <b>Q build mode (or Tab build / Q hold-to-aim, see the lobby toggles)</b> (1-4 = wall/floor/ramp/roof, left-click place, right-click remove, F edit (Simple Edit ON: aim at a zone, press F; OFF: 3x3 grid)) · M full map. Click the game to capture the mouse.<br><b>PlayStation Builder Pro layout (Xbox pads use the same positions; pair it, then press any button):</b> Hold L2 aim · R2 fire · R1/L1 next/prev weapon · Triangle harvest tree/rock (or last weapon) · Square reload / interact · Circle tap = build mode, hold 0.7s on a build = edit (Simple Edit applies the aimed preset, hold again to restore) · In build mode: R2 wall, R1 floor, L2 stairs, L1 roof (hold to turbo build), D-pad ← material, R3 rotate piece · Grid edit (Simple Edit OFF): R2 select tiles, Circle confirm, R3 reset · X jump · R3 crouch · L3 sprint · D-pad ↑ map · D-pad ←/→ medkit/shield · Options pause (keyboard: P, T rotates).<span style="display:none"> L-stick move · R-stick look · RT fire · LT aim · A jump · B crouch · X reload / interact · Y build mode · L3 sprint · LB/RB switch weapon (or piece in build) · D-pad ↑↓ material · ← medkit · → shield · Back map. Build: RT place, LT remove, R3 edit (RT/drag select tiles, R3 confirm, LT cancel).</span></div></div>
 <div id="load" class="hide"><h1 style="font-size:50px" id="lt">Loading</h1><div class="bar"><i id="lb"></i></div></div>
 <div id="hud" class="hide"><div id="scope" class="hide"></div><div id="storm"></div><div id="vig"></div><div id="xh"></div><div id="hm">✕</div>
 <div id="top"></div><div id="stats"></div><canvas id="mini" width="170" height="170"></canvas><div id="feed"></div><div id="hint"></div>
@@ -224,7 +226,7 @@ function botAI(b,dt){b.cd-=dt;b.th-=dt;b.ph+=dt;const w=W[b.wk];
  b.mesh.position.set(b.x,b.y,b.z);let da=b.fy-b.mesh.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));b.mesh.rotation.y+=da*Math.min(1,dt*10);const L=b.mesh.userData.legs,s=Math.sin(b.ph*9)*(b.moving?.8:0);L[0].rotation.x=s;L[1].rotation.x=-s}
 // ---------- player ----------
 function upP(dt){const ix=cl((keys.KeyD?1:0)-(keys.KeyA?1:0)+GP.x,-1,1),iz=cl((keys.KeyW?1:0)-(keys.KeyS?1:0)+GP.z,-1,1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let mx=ix*cy-iz*sy,mz=-ix*sy-iz*cy;const l=Math.hypot(mx,mz);if(l>0){mx/=l;mz/=l}
- P.crouch=!!(keys.KeyC||GP.crouch)&&!P.glide;P.aim=!!(mouse[2]||GP.aim)&&!build;const sp=P.glide?14:P.crouch?2.8:(keys.ShiftLeft||keys.ShiftRight||GP.sprint)&&iz>0?9:5.5;if(P.glide&&!l){mx=-sy;mz=-cy}
+ P.crouch=!!(keys.KeyC||GP.crouch)&&!P.glide;P.aim=!!(mouse[2]||GP.aim||(QAIM&&keys.KeyQ))&&!build;const sp=P.glide?14:P.crouch?2.8:(keys.ShiftLeft||keys.ShiftRight||GP.sprint)&&iz>0?9:5.5;if(P.glide&&!l){mx=-sy;mz=-cy}
  const mv=l>0||P.glide;if(mv){P.x+=mx*sp*dt;P.z+=mz*sp*dt}const r=Math.hypot(P.x,P.z);if(r>192){P.x*=192/r;P.z*=192/r}push(P,.5,P.crouch?1.2:1.8);
  if(P.glide)P.vy=-8;else P.vy-=26*dt;P.y+=P.vy*dt;const g=gnd(P.x,P.z,P.y);
  if(P.y<=g){if(P.vy<-11)P.land=.3;P.y=g;P.vy=0;P.grounded=true;if(P.glide){P.glide=false;P.chute.visible=false}}else P.grounded=false;
@@ -268,7 +270,8 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta
 $('play').onclick=async()=>{$('lobby').classList.add('hide');$('load').classList.remove('hide');try{await buildWorld()}catch(e){$('lt').textContent='Failed to load (need internet for three.js): '+e.message;return}
  MATS=[new THREE.MeshLambertMaterial({map:tex('#c89a5a','#8f6a35',6)}),new THREE.MeshLambertMaterial({map:tex('#a8a8a2','#7a7a74',5)}),new THREE.MeshLambertMaterial({map:tex('#a9bdd0','#6f8296',3),shininess:90})];gmat=null;$('load').classList.add('hide');$('hud').classList.remove('hide');started=true;loop();feed('Glide down with WASD — land near a house and loot!')};
 addEventListener('keydown',e=>{keys[e.code]=true;if(!started||ended)return;if(spec){if(e.code=='Enter')location.reload();if(e.code=='ArrowRight')specNext(1);if(e.code=='ArrowLeft')specNext(-1);return}if(e.code=='Space')e.preventDefault();
- if(e.code=='KeyQ')togBuild();
+ if(e.code=='Tab'){e.preventDefault();if((TABB||QAIM)&&!e.repeat)togBuild()}
+ if(e.code=='KeyQ'&&!QAIM)togBuild();
  if(e.code=='KeyR'){if(ed)edReset();else reload()}if(e.code=='KeyE')interact();if(e.code=='KeyF'){if(EDITON)simpleApply();else if(build){ed?edConfirm():startEdit()}}if(e.code=='KeyM')$('map').classList.toggle('hide');if(e.code=='KeyP')togPause();if(e.code=='KeyT'&&build){brot=(brot+1)%4;ghostKey=''}
  const m=/^(?:Digit|Numpad)(\d)$/.exec(e.code);if(m){const n=+m[1]-1;if(n<4){if(build){bt=n;ghostKey=''}else if(P.inv[WK[n]]&&P.wk!=WK[n]){P.wk=WK[n];P.rel=0;setGun(P)}}else if(n==4)useMed();else if(n==5)useSh()}});
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -324,6 +327,12 @@ function padPS(dt){let p=null;const gs=navigator.getGamepads?navigator.getGamepa
  if(ed){eg(7,()=>edClick());const r7=b(7);pq.er=r7}
  else if(build){rep-=dt;for(const[i,t]of[[7,0],[5,1],[6,2],[4,3]]){const n=b(i),k='b'+i;if(n&&(!pq[k]||rep<=0)){bt=t;ghostKey='';place();rep=.16}pq[k]=n}}}
 $('edtog').onclick=()=>{EDITON=!EDITON;const b=$('edtog');b.textContent='SIMPLE EDIT: '+(EDITON?'ON (hold 0.7s)':'OFF');b.style.background=EDITON?'#7ee08a':'#e07e7e';b.style.boxShadow='0 5px 0 '+(EDITON?'#3b8f48':'#8f3b3b')};
+// Lobby toggles: Q = hold to aim, Tab = toggle build
+let QAIM=false,TABB=false;
+const sty=(b,on,t)=>{b.textContent=t+(on?': ON':': OFF');b.style.background=on?'#7ee08a':'#e07e7e';b.style.boxShadow='0 5px 0 '+(on?'#3b8f48':'#8f3b3b')};
+function refT(){sty($('qaim'),QAIM,'Q = AIM');sty($('tabb'),TABB||QAIM,'TAB = BUILD')}
+$('qaim').onclick=()=>{QAIM=!QAIM;refT()};
+$('tabb').onclick=()=>{if(QAIM)return;TABB=!TABB;refT()};
 addEventListener('mousedown',e=>{if(!started||ended||spec)return;mouse[e.button]=true;if(!lock&&!drag)$('gl').requestPointerLock&&$('gl').requestPointerLock();if(build&&(lock||drag||GP.on)){if(ed){if(e.button==0)edClick();else if(e.button==2)edCancel()}else if(e.button==0)place();else if(e.button==2)rmPiece()}});
 addEventListener('mouseup',e=>{mouse[e.button]=false});addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>lock=!!document.pointerLockElement);document.addEventListener('pointerlockerror',()=>drag=true);
