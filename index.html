@@ -336,15 +336,19 @@ function genCode(){let s='';for(let i=0;i<5;i++)s+=CODEC[(Math.random()*CODEC.le
 function send(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
 function resetLobbyUI(){$('mkd').textContent='CREATE DUO LOBBY';$('jnd').textContent='JOIN DUO';$('play').style.opacity=1;DST('')}
 function killPeer(){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}peer=conn=null;lobbyOn=partner=isHost=isGuest=false;resetLobbyUI()}
+const PCFG={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
+ {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],iceCandidatePoolSize:4}};
 function mkHost(){if(typeof Peer==='undefined'){DST('Online play needs internet (PeerJS did not load)');return}
- const code=genCode();DST('Creating lobby…');const p=new Peer('iroyale-'+code);peer=p;
+ const code=genCode();DST('Creating lobby…');const p=new Peer('iroyale-'+code,PCFG);peer=p;setTimeout(()=>{if(peer===p&&!lobbyOn)DST('Cannot reach the matchmaking server. Check your internet or try another network.')},12000);
  p.on('open',()=>{duoCode=code;lobbyOn=true;isHost=true;$('mkd').textContent='LEAVE LOBBY';DST('DUO CODE: '+code+'  -  waiting for your partner…')});
  p.on('connection',c=>{if(conn&&conn.open){c.close();return}conn=c;c.on('open',()=>{partner=true;DST('DUO CODE: '+duoCode+'  -  partner joined! Press PLAY');send({t:'hi'})});c.on('data',onData);c.on('close',onClose)});
  p.on('error',e=>{if(e.type=='unavailable-id'){try{p.destroy()}catch(x){}mkHost()}else DST('Lobby error: '+e.type)})}
 function joinLobby(){const code=$('jc').value.trim().toUpperCase();if(code.length<4)return DST('Type the duo code first');
  if(typeof Peer==='undefined')return DST('Online play needs internet (PeerJS did not load)');
- killPeer();DST('Connecting…');const p=new Peer();peer=p;
- p.on('open',()=>{const c=p.connect('iroyale-'+code,{serialization:'json',reliable:true});conn=c;
+ killPeer();DST('Connecting…');const p=new Peer(undefined,PCFG);peer=p;let opened=false;
+ setTimeout(()=>{if(peer===p&&!opened)DST('Cannot reach the matchmaking server. Check your internet or try another network.')},12000);
+ p.on('open',()=>{opened=true;DST('Found the server, connecting to the host…');const c=p.connect('iroyale-'+code,{serialization:'json',reliable:true});conn=c;
+  setTimeout(()=>{if(conn===c&&!c.open)DST('Could not connect. Double-check the code, make sure the host is still in the lobby, or try a different Wi-Fi / phone hotspot.')},20000);
   c.on('open',()=>{isGuest=true;$('jnd').textContent='LEAVE';$('play').style.opacity=.4;DST('Connected to duo '+code+'  -  waiting for the host to press PLAY…')});c.on('data',onData);c.on('close',onClose)});
  p.on('error',e=>{DST(e.type=='peer-unavailable'?'No lobby with that code':'Connection error: '+e.type)})}
 $('mkd').onclick=()=>{if(isHost||lobbyOn||isGuest){killPeer();return}mkHost()};
