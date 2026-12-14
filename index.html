@@ -48,7 +48,7 @@ h1 span{color:#ffe14a}
 .hb{display:block;width:100%;margin:3px 0;padding:6px;background:#0a2a12;color:#39ff6a;border:1px solid #39ff6a;font:bold 12px 'Courier New',monospace;cursor:pointer;text-align:left}.hb:hover{background:#145a28}
 </style></head><body>
 <canvas id="gl"></canvas>
-<div id="lobby"><h1><span>            ZAYNITE 
+<div id="lobby"><h1><span>            ZAYNITE
  Solos or Duos</span></h1><p style="font:20px Arial;margin:6px">Drop in. Loot. Build. Be the last one standing out of 200.</p>
 <button class="btn" id="play" style="margin:10px">PLAY</button><div><button class="btn" id="edtog" style="font-size:22px;padding:8px 36px;margin:0 0 10px;background:#7ee08a;box-shadow:0 5px 0 #3b8f48">SIMPLE EDIT: ON (hold 0.5s)</button></div>
 <div><button class="btn" id="qaim" style="font-size:22px;padding:8px 36px;margin:0 0 10px;background:#e07e7e;box-shadow:0 5px 0 #8f3b3b">Q = AIM: OFF</button>
@@ -90,7 +90,7 @@ let scene,cam,ren,sun,water,sky,stormM,boxes=[],circ=[],solid=[],trees=[],chests
 // ---- duo / network state ----
 let TOK=false,TOKGIVEN=false,TOKP=500,HK={aim:false,god:false,fly:false,mats:false,auto:false};
 const peters=[],AU={x:0,z:0,fire:0,jump:0,sprint:0};let auT=0,auStuck=0,auLx=0,auLz=0,auEn=null,auSd=1,auBt=0;const auMine=[];
-let peer=null,conn=null,isHost=false,isGuest=false,lobbyOn=false,partner=false,duo=false,duoCode='',gReady=false,readyRes=null,TM=null,outTr=[],pickId=0,snapT=0,posT=0;
+let peer=null,conn=null,isHost=false,isGuest=false,lobbyOn=false,lobbyStarting=false,partner=false,duo=false,duoCode='',gReady=false,readyRes=null,TM=null,outTr=[],pickId=0,snapT=0,posT=0;
 const gst=()=>isGuest&&duo;
 const keys={},mouse={},rc=new THREE.Raycaster(),clock=new THREE.Clock();
 function rarRoll(){const r=R()*100;return r<50?0:r<78?1:r<91?2:r<98?3:4}
@@ -458,26 +458,93 @@ const DST=t=>$('dst').textContent=t;
 const CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function genCode(){let s='';for(let i=0;i<5;i++)s+=CODEC[(Math.random()*CODEC.length)|0];return s}
 function send(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
-function resetLobbyUI(){$('mkd').textContent='CREATE DUO LOBBY';$('jnd').textContent='JOIN DUO';$('play').style.opacity=1;DST('')}
-function killPeer(){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}peer=conn=null;lobbyOn=partner=isHost=isGuest=false;resetLobbyUI()}
-const PCFG={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
+function resetLobbyUI(){lobbyStarting=false;$('mkd').textContent='CREATE DUO LOBBY';$('jnd').textContent='JOIN DUO';$('play').style.opacity=1;DST('')}
+let lobbyGeneration=0;
+function killPeer(){
+ const oldConn=conn,oldPeer=peer;
+ conn=peer=null;lobbyOn=partner=isHost=isGuest=false;lobbyGeneration++;
+ try{oldConn&&oldConn.close()}catch(e){console.warn('Could not close the lobby connection:',e)}
+ try{oldPeer&&oldPeer.destroy()}catch(e){console.warn('Could not close the lobby signaling connection:',e)}
+ resetLobbyUI()
+}
+const PCFG={host:'0.peerjs.com',port:443,path:'/',secure:true,debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],iceCandidatePoolSize:4}};
-function mkHost(){if(typeof Peer==='undefined'){DST('Online play needs internet (PeerJS did not load)');return}
- const code=genCode();DST('Creating lobby…');const p=new Peer('iroyale-'+code,PCFG);peer=p;setTimeout(()=>{if(peer===p&&!lobbyOn)DST('Cannot reach the matchmaking server. Check your internet or try another network.')},12000);
- p.on('open',()=>{duoCode=code;lobbyOn=true;isHost=true;$('mkd').textContent='LEAVE LOBBY';DST('DUO CODE: '+code+'  -  waiting for your partner…')});
- p.on('connection',c=>{if(conn&&conn.open){c.close();return}conn=c;c.on('open',()=>{partner=true;DST('DUO CODE: '+duoCode+'  -  partner joined! Press PLAY');send({t:'hi'})});c.on('data',onData);c.on('close',onClose)});
- p.on('error',e=>{if(e.type=='unavailable-id'){try{p.destroy()}catch(x){}mkHost()}else DST('Lobby error: '+e.type)})}
-function joinLobby(){const code=$('jc').value.trim().toUpperCase();if(code.length<4)return DST('Type the duo code first');
- if(typeof Peer==='undefined')return DST('Online play needs internet (PeerJS did not load)');
- killPeer();DST('Connecting…');const p=new Peer(undefined,PCFG);peer=p;let opened=false;
- setTimeout(()=>{if(peer===p&&!opened)DST('Cannot reach the matchmaking server. Check your internet or try another network.')},12000);
- p.on('open',()=>{opened=true;DST('Found the server, connecting to the host…');const c=p.connect('iroyale-'+code,{serialization:'json',reliable:true});conn=c;
-  setTimeout(()=>{if(conn===c&&!c.open)DST('Could not connect. Double-check the code, make sure the host is still in the lobby, or try a different Wi-Fi / phone hotspot.')},20000);
-  c.on('open',()=>{isGuest=true;$('jnd').textContent='LEAVE';$('play').style.opacity=.4;DST('Connected to duo '+code+'  -  waiting for the host to press PLAY…')});c.on('data',onData);c.on('close',onClose)});
- p.on('error',e=>{DST(e.type=='peer-unavailable'?'No lobby with that code':'Connection error: '+e.type)})}
-$('mkd').onclick=()=>{if(isHost||lobbyOn||isGuest){killPeer();return}mkHost()};
+function lobbyErrorMessage(error){
+ const type=error&&error.type||'unknown';
+ if(type=='peer-unavailable')return 'No lobby is online with that code. Check the code and make sure the host is still waiting.';
+ if(type=='unavailable-id')return 'That lobby code is already in use. Create the lobby again to get a new code.';
+ if(type=='network'||type=='socket-error'||type=='socket-closed')return 'Could not reach the lobby server. Check your connection and try again.';
+ if(type=='server-error')return 'The lobby server returned an error. Please try again in a moment.';
+ if(type=='browser-incompatible')return 'This browser does not support online lobbies. Try a current version of Chrome, Edge, or Firefox.';
+ return 'Lobby connection failed ('+type+'). Check your connection and try again.';
+}
+function failLobby(p,message){
+ if(peer!==p)return;
+ const oldConn=conn;
+ conn=peer=null;lobbyOn=partner=isHost=isGuest=false;lobbyGeneration++;
+ try{oldConn&&oldConn.close()}catch(e){console.warn('Could not close the lobby connection:',e)}
+ try{p.destroy()}catch(e){console.warn('Could not close the lobby signaling connection:',e)}
+ resetLobbyUI();DST(message)
+}
+function mkHost(retries=0,generation){
+ if(typeof Peer==='undefined'){DST('Online play needs internet (PeerJS did not load)');return}
+ if(retries===0){if(lobbyStarting)return;generation=++lobbyGeneration;lobbyStarting=true;$('mkd').textContent='CANCEL LOBBY'}
+ const code=genCode();DST('Creating lobby…');
+ let p;
+ try{p=new Peer('iroyale-'+code,PCFG)}catch(e){resetLobbyUI();DST('Could not start the lobby: '+e.message);return}
+ peer=p;
+ setTimeout(()=>{if(peer===p&&!lobbyOn)failLobby(p,'Cannot reach the lobby server. Check your connection and try creating the lobby again.')},12000);
+ p.on('open',()=>{if(peer!==p)return;lobbyStarting=false;duoCode=code;lobbyOn=true;isHost=true;$('mkd').textContent='LEAVE LOBBY';DST('DUO CODE: '+code+'  -  waiting for your partner…')});
+ p.on('connection',c=>{
+  if(peer!==p)return;
+  if(conn&&conn.open){c.close();return}
+  conn=c;
+  c.on('open',()=>{if(peer!==p||conn!==c)return;partner=true;DST('DUO CODE: '+duoCode+'  -  partner joined! Press PLAY');send({t:'hi'})});
+  c.on('data',onData);c.on('close',()=>onClose(c));
+  c.on('error',e=>{if(peer!==p||conn!==c)return;console.error('Duo connection error:',e);if(!started){conn=null;partner=false;DST('Partner connection failed. Ask them to rejoin with the same code.');try{c.close()}catch(x){console.warn('Could not close the failed partner connection:',x)}}});
+ });
+ p.on('error',e=>{
+  if(peer!==p)return;
+  if(e.type=='unavailable-id'&&retries<4){
+   peer=null;try{p.destroy()}catch(x){console.warn('Could not close a rejected lobby:',x)}
+   DST('Lobby code was already in use. Retrying…');
+   setTimeout(()=>{if(lobbyGeneration===generation&&!peer)mkHost(retries+1,generation)},250);
+   return
+  }
+  console.error('Duo lobby signaling error:',e);if(!started)failLobby(p,lobbyErrorMessage(e))
+ });
+ p.on('close',()=>{if(peer===p&&!started)failLobby(p,'The lobby server disconnected. Create the lobby again to continue.')})
+}
+function joinLobby(){
+ const code=$('jc').value.trim().toUpperCase();
+ if(!/^[A-HJ-NP-Z2-9]{5}$/.test(code)){DST('Enter the 5-character lobby code shown by the host.');return}
+ if(typeof Peer==='undefined'){DST('Online play needs internet (PeerJS did not load)');return}
+ killPeer();DST('Connecting…');
+ let p;
+ try{p=new Peer(undefined,PCFG)}catch(e){DST('Could not connect to the lobby server: '+e.message);return}
+ peer=p;let opened=false;
+ setTimeout(()=>{if(peer===p&&!opened)failLobby(p,'Cannot reach the lobby server. Check your connection and try again.')},12000);
+ p.on('open',()=>{
+  if(peer!==p)return;
+  opened=true;DST('Found the server, connecting to the host…');
+  let c;
+  try{c=p.connect('iroyale-'+code,{serialization:'json',reliable:true})}
+  catch(e){failLobby(p,'Could not connect to that lobby: '+e.message);return}
+  conn=c;
+  setTimeout(()=>{if(peer===p&&conn===c&&!c.open)failLobby(p,'Could not connect. Check the code and make sure the host is still in the lobby.')},20000);
+  c.on('open',()=>{if(peer!==p||conn!==c)return;isGuest=true;$('jnd').textContent='LEAVE';$('play').style.opacity=.4;DST('Connected to duo '+code+'  -  waiting for the host to press PLAY…')});
+  c.on('data',onData);c.on('close',()=>onClose(c));
+  c.on('error',e=>{if(peer!==p||conn!==c)return;console.error('Duo connection error:',e);if(!started)failLobby(p,lobbyErrorMessage(e))})
+ });
+ p.on('error',e=>{
+  if(peer!==p)return;
+  console.error('Duo lobby signaling error:',e);if(!started)failLobby(p,lobbyErrorMessage(e))
+ });
+ p.on('close',()=>{if(peer===p&&!started)failLobby(p,'The lobby server disconnected. Try joining again.')});
+}
+$('mkd').onclick=()=>{if(lobbyStarting||isHost||lobbyOn||isGuest){killPeer();return}mkHost()};
 $('jnd').onclick=()=>{if(isGuest){killPeer();return}if(lobbyOn){killPeer()}joinLobby()};
-function onClose(){if(!started){if(isHost){conn=null;partner=false;DST('DUO CODE: '+duoCode+'  -  partner left, waiting…')}else{killPeer();DST('The host closed the lobby')}return}
+function onClose(c=conn){if(c!==conn)return;conn=null;if(!started){if(isHost){partner=false;DST('DUO CODE: '+duoCode+'  -  partner left, waiting…')}else{killPeer();DST('The host closed the lobby')}return}
  if(!duo)return;const wasGuest=isGuest;duo=false;
  if(!wasGuest&&TM){TM.alive=false;TM.mesh.visible=false;feed('Your duo left the match');checkEnd()}
  else if(wasGuest){paused=true;$('pause').textContent='HOST DISCONNECTED';$('pause').classList.remove('hide')}}
