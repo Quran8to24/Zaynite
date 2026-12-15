@@ -7,6 +7,7 @@
 #gl{position:fixed;inset:0;width:100%;height:100%}
 .hide{display:none!important}
 #lobby,#load,#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:9;background:radial-gradient(circle at 50% 30%,#7b3bd6,#2a1b6e 50%,#0e1030)}
+#lobby{overflow-y:auto;justify-content:flex-start;padding:clamp(12px,3vh,32px) 12px}
 #load{background:#0e1030}
 h1{font-size:clamp(40px,9vw,110px);margin:0;font-style:italic;letter-spacing:3px;text-shadow:0 6px 0 #4b1fa0,0 0 40px #b27bff}
 h1 span{color:#ffe14a}
@@ -38,7 +39,7 @@ h1 span{color:#ffe14a}
 #map{position:fixed;inset:0;z-index:8;background:#000b;display:flex;align-items:center;justify-content:center}
 #end h1{font-size:clamp(36px,8vw,100px)}
 #dst{font:bold 18px Arial,sans-serif;min-height:24px;margin:2px 0 8px;color:#ffe14a;text-shadow:0 2px 3px #000}
-.match-panel{width:min(560px,92vw);max-height:180px;overflow:auto;margin:2px 0 8px;padding:8px 12px;background:#090d2acc;border:1px solid #b27bff;border-radius:8px;font:14px Arial,sans-serif}
+.match-panel{width:min(850px,94vw);min-height:160px;max-height:min(38vh,360px);flex-shrink:0;overflow:auto;margin:8px 0;padding:12px 16px;background:#090d2acc;border:1px solid #b27bff;border-radius:8px;font:15px Arial,sans-serif}
 .match-panel header{display:flex;align-items:center;justify-content:space-between;font-weight:bold;color:#ffe14a}
 .match-panel button{cursor:pointer;border:0;border-radius:4px;padding:5px 10px;font-weight:bold}
 .match-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #ffffff33}
@@ -79,6 +80,7 @@ h1 span{color:#ffe14a}
 <div id="end" class="hide"><h1 id="et"></h1><p id="es" style="font:26px Arial"></p><button class="btn" onclick="location.reload()">PLAY AGAIN</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="./matchmaking-config.js"></script>
 <script>
 let rng=Math.random;
 const $=id=>document.getElementById(id),R=()=>rng(),rr=(a,b)=>a+R()*(b-a),V3=THREE.Vector3,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -481,9 +483,25 @@ function buildFort(){const cx=Math.round(P.x/4)*4,cz=Math.round(P.z/4)*4,by=Math
  fortAt(cx,cz,by);if(duo)send({t:'fort',x:cx,z:cz,y:by});P.x=cx;P.z=cz;P.y=by+FLEV*4+1;P.vy=0;feed('☠ 2,000 ft fort built (about 612 units tall) - you were lifted to the top!')}
 // ---------- duo networking ----------
 const DST=t=>$('dst').textContent=t;
+function gamePortUrl(){
+ const u=new URL(location.href);u.pathname='/zaynite.html';u.search='';u.hash='';
+ if(u.port)u.port='8241';else if(/-8240(?=\.|$)/.test(u.hostname))u.hostname=u.hostname.replace(/-8240(?=\.|$)/,'-8241');else u.port='8241';
+ return u.href}
+function matchApiUrl(path){
+ const base=(window.ZAYNITE_MATCH_API||'').trim();
+ if(base)return new URL(path,base.endsWith('/')?base:base+'/').href;
+ if(location.hostname.endsWith('github.io'))throw new Error('Matchmaking backend is not configured. Deploy the Cloudflare Worker and set its URL in matchmaking-config.js.');
+ return new URL(path,location.origin).href}
 async function matchApi(path,options={}){
- const res=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
- const data=res.status==204?{}:await res.json();
+ const res=await fetch(matchApiUrl(path),{...options,headers:{Accept:'application/json','Content-Type':'application/json',...(options.headers||{})}});
+ const text=res.status==204?'':await res.text();let data={};
+ if(text){try{data=JSON.parse(text)}catch{
+  if((res.headers.get('content-type')||'').includes('text/html')||text.trimStart().startsWith('<')){
+   if(location.port==='8240'||/-8240(?=\.|$)/.test(location.hostname))
+    throw new Error('Port 8240 is the proxy UI. Start the app and open the game on port 8241: '+gamePortUrl());
+   throw new Error('Matchmaking API returned HTML, not JSON. Verify the Cloudflare Worker URL in matchmaking-config.js and deploy it.');
+  }
+  throw new Error('Matchmaking API returned invalid JSON. Check the server logs and try again.')}}
  if(!res.ok)throw new Error(data.error||'Matchmaking request failed ('+res.status+').');
  return data}
 function matchCountdown(ms){const s=Math.max(0,Math.ceil(ms/1000));return '00:'+String(s).padStart(2,'0')}
@@ -514,9 +532,10 @@ function startPublicHeartbeat(){
 function leavePublicMatch(){
  if(matchPollTimer)clearInterval(matchPollTimer);matchPollTimer=null;
  if(!publicMatchId||!publicPlayerId){publicMatch=false;publicLaunching=false;publicStartInfo=null;return}
- const body=JSON.stringify({playerId:publicPlayerId}),url='/api/matches/'+encodeURIComponent(publicMatchId)+'/leave';
- if(navigator.sendBeacon)navigator.sendBeacon(url,new Blob([body],{type:'application/json'}));
- else fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(error=>console.warn('Could not leave public match:',error));
+ const body=JSON.stringify({playerId:publicPlayerId});let url;
+ try{url=matchApiUrl('/api/matches/'+encodeURIComponent(publicMatchId)+'/leave')}
+ catch(error){console.warn(error.message);publicMatchId=publicPlayerId='';publicMatch=false;publicLaunching=false;publicStartInfo=null;return}
+ fetch(url,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body,keepalive:true}).catch(error=>console.warn('Could not leave public match:',error));
  publicMatchId=publicPlayerId='';publicMatch=false;publicLaunching=false;publicStartInfo=null}
 function launchPublicMatch(){
  if(!isHost||!publicMatch||publicLaunching||started)return;
@@ -775,4 +794,4 @@ addEventListener('mouseup',e=>{mouse[e.button]=false});addEventListener('context
 document.addEventListener('pointerlockchange',()=>lock=!!document.pointerLockElement);document.addEventListener('pointerlockerror',()=>drag=true);
 addEventListener('mousemove',e=>{if(!started||ended||!(lock||drag))return;const s=P.aim?(P.wk=='sn'?.2:.6):1;P.yaw-=e.movementX*.0024*s;P.pitch+=e.movementY*.0024*s});
 addEventListener('resize',()=>{if(!ren)return;ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
-</script></body></html>y
+</script></body></html>
