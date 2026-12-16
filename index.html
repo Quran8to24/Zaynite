@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Island Royale XL</title>
-<meta name="claude:search" content="Island Royale XL is a third-person 3D battle royale game in the browser. Drop onto a giant procedural island, loot 570 chests, build connected walls, floors and ramps, fight bots and outlast the shrinking storm. Browse public matches, join online duos, wait 40 seconds, then ride the original Zaynite Battle Bus and drop onto the island.">
+<meta name="claude:search" content="Island Royale XL is a third-person 3D battle royale game in the browser. Drop onto a giant procedural island, loot 570 chests, build connected walls, floors and ramps, fight 199 bots and outlast the slow shrinking storm. Create a duo lobby code and play online with a partner. Inspired by Fortnite.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#101830;font-family:Impact,'Arial Black',sans-serif;color:#fff;user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%}
 .hide{display:none!important}
 #lobby,#load,#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:9;background:radial-gradient(circle at 50% 30%,#7b3bd6,#2a1b6e 50%,#0e1030)}
-#lobby{overflow-y:auto;justify-content:flex-start;padding:clamp(12px,3vh,32px) 12px}
 #load{background:#0e1030}
 h1{font-size:clamp(40px,9vw,110px);margin:0;font-style:italic;letter-spacing:3px;text-shadow:0 6px 0 #4b1fa0,0 0 40px #b27bff}
 h1 span{color:#ffe14a}
@@ -39,11 +38,6 @@ h1 span{color:#ffe14a}
 #map{position:fixed;inset:0;z-index:8;background:#000b;display:flex;align-items:center;justify-content:center}
 #end h1{font-size:clamp(36px,8vw,100px)}
 #dst{font:bold 18px Arial,sans-serif;min-height:24px;margin:2px 0 8px;color:#ffe14a;text-shadow:0 2px 3px #000}
-.match-panel{width:min(850px,94vw);min-height:160px;max-height:min(38vh,360px);flex-shrink:0;overflow:auto;margin:8px 0;padding:12px 16px;background:#090d2acc;border:1px solid #b27bff;border-radius:8px;font:15px Arial,sans-serif}
-.match-panel header{display:flex;align-items:center;justify-content:space-between;font-weight:bold;color:#ffe14a}
-.match-panel button{cursor:pointer;border:0;border-radius:4px;padding:5px 10px;font-weight:bold}
-.match-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #ffffff33}
-.match-empty{padding:10px 0;opacity:.8}
 #end{inset:auto;top:10px;left:50%;transform:translateX(-50%);width:min(760px,94vw);height:auto;padding:10px 22px 6px;border-radius:14px;border:3px solid #ffe14a;box-shadow:0 8px 30px #000a;z-index:12}
 #end h1{font-size:clamp(26px,5vw,54px)}
 #end p{margin:2px 0!important;font-size:18px!important}
@@ -52,20 +46,27 @@ h1 span{color:#ffe14a}
 #tok img{width:84px;height:84px;border-radius:50%;filter:drop-shadow(0 0 12px #ffcc33)}
 @keyframes tp{50%{transform:translateX(-50%) scale(1.07)}}
 .hb{display:block;width:100%;margin:3px 0;padding:6px;background:#0a2a12;color:#39ff6a;border:1px solid #39ff6a;font:bold 12px 'Courier New',monospace;cursor:pointer;text-align:left}.hb:hover{background:#145a28}
+#lobby{justify-content:flex-start;padding:8px 0 20px;overflow-y:auto}
+#mm{width:min(760px,96vw);background:#0b1030aa;border:2px solid #b27bff;border-radius:10px;padding:8px 12px;margin:4px 0}
+#mml{max-height:170px;overflow-y:auto;font:14px Arial;text-align:left;margin:6px 0}
+#hud.pre #bars,#hud.pre #wep,#hud.pre #slots,#hud.pre #mini,#hud.pre #top,#hud.pre #stats,#hud.pre #xh{display:none}
 </style></head><body>
 <canvas id="gl"></canvas>
-<div id="lobby"><h1><span>            ZAYNITE
+<div id="lobby"><h1><span>            ZAYNITE 
  Solos or Duos</span></h1><p style="font:20px Arial;margin:6px">Drop in. Loot. Build. Be the last one standing out of 200.</p>
-<button class="btn" id="play" style="margin:10px">PLAY</button><div><button class="btn" id="edtog" style="font-size:22px;padding:8px 36px;margin:0 0 10px;background:#7ee08a;box-shadow:0 5px 0 #3b8f48">SIMPLE EDIT: ON (hold 0.5s)</button></div>
+<input id="pname" maxlength="14" placeholder="Your name" style="font:bold 22px Impact,Arial;width:220px;padding:6px;text-align:center;border:0;outline:0;margin-top:4px"><br><button class="btn" id="play" style="margin:10px;font-size:28px;padding:10px 50px">PLAY SOLO (BOTS)</button><div><button class="btn" id="edtog" style="font-size:22px;padding:8px 36px;margin:0 0 10px;background:#7ee08a;box-shadow:0 5px 0 #3b8f48">SIMPLE EDIT: ON (hold 0.5s)</button></div>
 <div><button class="btn" id="qaim" style="font-size:22px;padding:8px 36px;margin:0 0 10px;background:#e07e7e;box-shadow:0 5px 0 #8f3b3b">Q = AIM: OFF</button>
 <button class="btn" id="tabb" style="font-size:22px;padding:8px 36px;margin:0 0 10px;background:#e07e7e;box-shadow:0 5px 0 #8f3b3b">TAB = BUILD: OFF</button></div>
 <div><button class="btn" id="tokb" style="font-size:18px;padding:6px 26px;margin:0 0 10px;background:#ffd24a;box-shadow:0 5px 0 #a8820f">PIRATE TOKEN: 1 IN 500</button></div>
-<div><button class="btn" id="mkd" style="font-size:22px;padding:8px 30px;margin:0 8px 6px;background:#6fb8ff;box-shadow:0 5px 0 #2d6aa8">CREATE DUO LOBBY</button>
-<input id="jc" maxlength="5" placeholder="CODE" style="font:bold 24px Impact,Arial;width:120px;padding:8px;text-align:center;text-transform:uppercase;border:0;outline:0">
-<button class="btn" id="jnd" style="font-size:22px;padding:8px 30px;margin:0 8px 6px;background:#6fb8ff;box-shadow:0 5px 0 #2d6aa8">JOIN DUO</button></div>
-<div class="match-panel"><header><span>PUBLIC MATCHES · 40 SECOND WAIT</span><span><button id="createPublic" style="background:#39e07a">HOST MATCH</button> <button id="refreshMatches">REFRESH</button></span></header><div id="matchList" class="match-empty">Loading matches…</div></div>
-<div id="dst"></div>
+<div id="mm"><div style="font-size:22px;color:#ffe14a">ONLINE MATCHES <button class="btn" id="mmr" style="font-size:14px;padding:3px 14px;margin:0 4px;background:#6fb8ff;box-shadow:0 3px 0 #2d6aa8">REFRESH</button><button class="btn" id="mmq" style="font-size:14px;padding:3px 14px;margin:0 4px;background:#7ee08a;box-shadow:0 3px 0 #3b8f48">QUICK MATCH</button></div>
+<div id="mml">Searching for matches…</div>
+<div><button class="btn" id="mmc" style="font-size:18px;padding:6px 22px;margin:2px 6px;background:#6fb8ff;box-shadow:0 4px 0 #2d6aa8">CREATE PUBLIC LOBBY</button><button class="btn" id="mmm" style="font-size:18px;padding:6px 22px;margin:2px 6px;background:#ffd24a;box-shadow:0 4px 0 #a8820f">MODE: SOLOS</button></div>
+<div style="margin-top:4px"><button class="btn" id="mkd" style="font-size:16px;padding:5px 18px;margin:2px 6px;background:#b27bff;box-shadow:0 4px 0 #5a3a9a">PRIVATE LOBBY (CODE)</button><input id="jc" maxlength="5" placeholder="CODE" style="font:bold 20px Impact,Arial;width:100px;padding:5px;text-align:center;text-transform:uppercase;border:0;outline:0"><button class="btn" id="jnd" style="font-size:16px;padding:5px 18px;margin:2px 6px;background:#b27bff;box-shadow:0 4px 0 #5a3a9a">JOIN CODE</button></div>
+<div id="dst"></div><div style="font:12px Arial;opacity:.7">The match starts 40 seconds after a lobby opens. Empty spots are filled with bots (200 players total).</div></div>
 <div class="help">WASD move · Shift sprint · Space jump (works in build mode too) · C crouch · Mouse aim/shoot (hold right-click to zoom) · Scroll wheel: switch weapon (or build material in build mode) · R reload · E loot / chop trees / mine rocks · 1-4 weapons · 5 medkit · 6 shield potion · <b>Q build mode (or Tab build / Q hold-to-aim, see the lobby toggles)</b> (1-4 = wall/floor/ramp/roof, left-click place, right-click remove, look down + floor = floor under your feet, F edit (Simple Edit ON: aim at a zone, press F; OFF: 3x3 grid)) · M full map. Click the game to capture the mouse. Build pieces snap to each other so your structures connect.<br><b>Duo:</b> one player presses CREATE DUO LOBBY and shares the code, the other types it and presses JOIN DUO. The host presses PLAY and you both drop together against 198 bots (needs internet).<br><b>PlayStation Builder Pro layout (Xbox pads use the same positions; pair it, then press any button):</b> Hold L2 aim · R2 fire · R1/L1 next/prev weapon · Triangle harvest tree/rock (or last weapon) · Square reload / interact · Circle tap = build mode, hold 0.5s on a build = edit (Simple Edit applies the aimed preset, hold again to restore) · In build mode: R2 wall, R1 floor, L2 stairs, L1 roof (hold to turbo build), D-pad ← material, R3 rotate piece · Grid edit (Simple Edit OFF): R2 select tiles, Circle confirm, R3 reset · X jump · R3 crouch · L3 sprint · D-pad ↑ map · D-pad ←/→ medkit/shield · Options pause (keyboard: P, T rotates).<span style="display:none"> L-stick move · R-stick look · RT fire · LT aim · A jump · B crouch · X reload / interact · Y build mode · L3 sprint · LB/RB switch weapon (or piece in build) · D-pad ↑↓ material · ← medkit · → shield · Back map. Build: RT place, LT remove, R3 edit (RT/drag select tiles, R3 confirm, LT cancel).</span></div></div>
+<div id="pre" class="hide" style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:6;text-align:center;background:#0b1030dd;border:3px solid #b27bff;border-radius:12px;padding:10px 22px;min-width:360px;max-width:92vw">
+<div id="pret" style="font-size:34px;color:#ffe14a">MATCH STARTS IN 0:40</div><div id="prep" style="font:15px Arial"></div><div id="pren" style="font:13px Arial;opacity:.85"></div>
+<button class="btn" id="prego" style="font-size:18px;padding:4px 22px;margin:6px 6px 2px">START NOW</button><button class="btn" id="preleave" style="font-size:18px;padding:4px 22px;margin:6px 6px 2px;background:#e07e7e;box-shadow:0 4px 0 #8f3b3b">LEAVE</button></div>
 <div id="load" class="hide"><h1 style="font-size:50px" id="lt">Loading</h1><div class="bar"><i id="lb"></i></div></div>
 <div id="hud" class="hide"><div id="scope" class="hide"></div><div id="storm"></div><div id="vig"></div><div id="xh"></div><div id="hm">✕</div>
 <div id="top"></div><div id="stats"></div><canvas id="mini" width="170" height="170"></canvas><div id="feed"></div><div id="hint"></div>
@@ -80,7 +81,6 @@ h1 span{color:#ffe14a}
 <div id="end" class="hide"><h1 id="et"></h1><p id="es" style="font:26px Arial"></p><button class="btn" onclick="location.reload()">PLAY AGAIN</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="./matchmaking-config.js"></script>
 <script>
 let rng=Math.random;
 const $=id=>document.getElementById(id),R=()=>rng(),rr=(a,b)=>a+R()*(b-a),V3=THREE.Vector3,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -98,8 +98,8 @@ let scene,cam,ren,sun,water,sky,stormM,boxes=[],circ=[],solid=[],trees=[],chests
 // ---- duo / network state ----
 let TOK=false,TOKGIVEN=false,TOKP=500,HK={aim:false,god:false,fly:false,mats:false,auto:false};
 const peters=[],AU={x:0,z:0,fire:0,jump:0,sprint:0};let auT=0,auStuck=0,auLx=0,auLz=0,auEn=null,auSd=1,auBt=0;const auMine=[];
-let peer=null,conn=null,isHost=false,isGuest=false,lobbyOn=false,lobbyStarting=false,partner=false,duo=false,duoCode='',gReady=false,readyRes=null,TM=null,outTr=[],pickId=0,snapT=0,posT=0;
-let publicMatchId='',publicPlayerId='',publicMatch=false,publicLaunching=false,publicStartInfo=null,matchPollTimer=null,matchListTimer=null,battleBus=null,busAge=0,busStartX=0,busStartZ=0;
+let peer=null,conn=null,conns=[],isHost=false,isGuest=false,lobbyOn=false,duo=false,duoCode='',TM=null,outTr=[],pickId=0,snapT=0,posT=0;
+let phase='menu',REM=[],me=0,MODE='solos',PUBLIC=true,LOBT=40,MYNAME='Player'+(10+Math.floor(Math.random()*90)),BUS=null,busT=0,PIS=null,worldSeed=0;const MAXH=8;
 const gst=()=>isGuest&&duo;
 const keys={},mouse={},rc=new THREE.Raycaster(),clock=new THREE.Clock();
 function rarRoll(){const r=R()*100;return r<50?0:r<78?1:r<91?2:r<98?3:4}
@@ -176,7 +176,7 @@ function chestVis(c){c.open=true;c.lid.rotation.x=-1.8}
 function openChest(c,who){if(c.open)return;chestVis(c);if(gst()){send({t:'oc',i:c.idx});return}
  const l=[{k:'w',wk:WK[(R()*4)|0],r:rarRoll()},{k:'ammo'},R()<.55?{k:'med'}:{k:'sh'}];l.forEach((o,i)=>{const a=i*2.1+R(),x=c.x+Math.cos(a)*1.6,z=c.z+Math.sin(a)*1.6;addPickN(x,gnd(x,z,c.y+.6),z,o)});if(duo)send({t:'co',i:c.idx});rollToken(who)}
 // ---------- world ----------
-async function buildWorld(seed,sx,sz){const step=async(t,p)=>{$('lt').textContent=t;$('lb').style.width=p+'%';await new Promise(r=>setTimeout(r,30))};
+async function buildWorld(seed){const step=async(t,p)=>{$('lt').textContent=t;$('lb').style.width=p+'%';await new Promise(r=>setTimeout(r,30))};
  rng=mulberry(seed);
  ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;
  scene=new THREE.Scene();scene.fog=new THREE.Fog(0xbfe3ff,220,900);cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.2,2600);
@@ -201,6 +201,8 @@ async function buildWorld(seed,sx,sz){const step=async(t,p)=>{$('lt').textConten
  for(let i=0;i<400000&&gn<40000;i++){const a=R()*6.283,dd=Math.sqrt(R())*IRAD*.95,x=Math.cos(a)*dd,z=Math.sin(a)*dd,h=H(x,z);if(h<1.8||h>16)continue;d.position.set(x,h+.35,z);d.scale.setScalar(rr(.6,1.4));d.rotation.set(0,0,0);d.updateMatrix();gr.setMatrixAt(gn++,d.matrix)}gr.count=gn;gr.frustumCulled=false;scene.add(gr);
  await step('Building houses…',65);sites.forEach(house);
  for(let i=0;i<300000&&chests.length<CHESTS;i++){const a=R()*6.283,dd=Math.sqrt(R())*IRAD*.95,x=Math.cos(a)*dd,z=Math.sin(a)*dd,h=H(x,z);if(h>2&&h<15&&!sites.some(s=>Math.hypot(s.x-x,s.z-z)<16)&&chests.every(c=>Math.hypot(c.x-x,c.z-z)>70))addChest(x,h,z)}
+ {const ang=R()*6.283,dx=Math.cos(ang),dz=Math.sin(ang),off=rr(-.35,.35)*IRAD,ext=IRAD*1.15;
+  BUS={sx:-dx*ext-dz*off,sz:-dz*ext+dx*off,ex:dx*ext-dz*off,ez:dz*ext+dx*off,dx,dz,speed:70,alt:320};BUS.dur=2*ext/BUS.speed}
  rng=Math.random;
  await step('Painting the sky…',80);
  const sc=document.createElement('canvas');sc.width=2;sc.height=256;const sx2=sc.getContext('2d'),gg=sx2.createLinearGradient(0,0,0,256);gg.addColorStop(0,'#2467c9');gg.addColorStop(.5,'#6fb4f0');gg.addColorStop(1,'#cfeaff');sx2.fillStyle=gg;sx2.fillRect(0,0,2,256);
@@ -212,34 +214,11 @@ async function buildWorld(seed,sx,sz){const step=async(t,p)=>{$('lt').textConten
  stormM=new THREE.Mesh(new THREE.CylinderGeometry(1,1,260,64,1,true),new THREE.MeshBasicMaterial({color:0x8a2be2,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));stormM.position.y=100;stormM.frustumCulled=false;scene.add(stormM);
  await step('Dropping players…',95);
  storm={cx:0,cz:0,r:ST[0][0],i:0,st:'wait',t:ST[1][1]};
- const ox=isGuest?5:0;
- P={isP:1,name:duo?(isHost?'Host':'Guest'):'You',x:sx+ox,z:sz+ox,y:260,vy:0,yaw:0,pitch:.25,fy:0,ph:0,hp:100,sh:0,alive:true,kills:0,res:[100,50,30],wk:'ar',inv:{ar:{r:0,mag:30},smg:{r:0,mag:35}},ammo:{ar:90,sg:0,sn:0,smg:70},med:2,shp:2,glide:false,busRiding:true,busOffsetX:isGuest?1.2:-1.2,busOffsetZ:isGuest?.4:-.4,cool:0,rel:0,land:0};
- P.mesh=mkChar(0x3aa0ff);scene.add(P.mesh);const pc=mkChute();P.mesh.add(pc);P.chute=pc;P.chute.visible=false;tag(P);setGun(P);ents.push(P);
- if(duo){const tx=sx+(isGuest?0:5),tz=sz+(isGuest?0:5);TM={isTM:1,name:isHost?'Guest':'Host',x:tx,y:260,z:tz,tx,ty:260,tz,tf:0,fy:0,ph:0,hp:100,sh:0,alive:true,kills:0,wk:'ar',rar:0,glide:false,crouch:false,moving:false,init:0};
-  TM.mesh=mkChar(0x39e07a);scene.add(TM.mesh);const tc=mkChute();TM.mesh.add(tc);TM.chute=tc;TM.mesh.add(nameTag(TM.name));setGun(TM);ents.push(TM)}
- const hostSim=!gst();
- for(let i=0;i<NB;i++){let x=0,z=0,h=0;if(hostSim){do{const a=R()*6.283,d0=Math.sqrt(R())*IRAD*.9;x=Math.cos(a)*d0;z=Math.sin(a)*d0;h=H(x,z)}while(h<2||h>18)}
-  const b={isBot:1,bi:i,name:NAMES[i%NAMES.length]+(i>=NAMES.length?(i/NAMES.length|0)+1:''),x,z,y:h,tx:x,ty:h,tz:z,tf:0,yaw:0,fy:0,ph:0,hp:100,sh:hostSim&&R()<.3?25:0,alive:true,kills:0,wk:WK[(R()*4)|0],rar:rarRoll(),cd:R(),th:R(),sd:R()<.5?1:-1,wp:null,en:null,ed:99,lx:x,lz:z,init:hostSim?1:0,loot:0,rt:0,mode:'c',mt:0};
-  b.mesh=mkChar(BCOL[i%BCOL.length]);if(!hostSim)b.mesh.visible=false;scene.add(b.mesh);tag(b);setGun(b);b.mesh.traverse(o=>{if(o.isMesh)botParts.push(o)});ents.push(b);bots.push(b)}
+ mkPreIsland();busMesh=mkBus(true);busMesh.visible=false;scene.add(busMesh);
+ P={isP:1,name:MYNAME,team:teamOf(me),x:PIS.x+rr(-9,9),z:PIS.z+rr(-9,9),y:PIS.y,vy:0,yaw:0,pitch:.25,fy:0,ph:0,hp:100,sh:0,alive:true,kills:0,res:[100,50,30],wk:'ar',inv:{ar:{r:0,mag:30},smg:{r:0,mag:35}},ammo:{ar:90,sg:0,sn:0,smg:70},med:2,shp:2,glide:false,inbus:false,cool:0,rel:0,land:0};
+ P.mesh=mkChar(0x3aa0ff);scene.add(P.mesh);const pc=mkChute();pc.visible=false;P.mesh.add(pc);P.chute=pc;tag(P);setGun(P);ents.push(P);
  const sl=$('slots');for(let i=0;i<6;i++){const d=document.createElement('div');d.className='s';sl.appendChild(d)}
  $('lt').textContent='Ready';$('lb').style.width='100%'}
-function makeBattleBus(){
- const bus=new THREE.Group(),paint=c=>new THREE.MeshLambertMaterial({color:c}),blue=paint(0x267be8),light=paint(0x42d8f5),dark=paint(0x18365f),glass=paint(0x9beeff),rope=paint(0xd8c99a);
- const part=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;bus.add(m);return m};
- part(new THREE.SphereGeometry(3.2,18,14),light,0,7,0);
- part(new THREE.SphereGeometry(3.25,18,8,0,Math.PI*2,Math.PI*.48,Math.PI*.52),blue,0,7,0);
- part(new THREE.BoxGeometry(5.2,1.6,2.3),blue,0,0,0);
- part(new THREE.BoxGeometry(1.7,1.2,2.32),light,1.65,.05,0);
- for(let i=0;i<4;i++)part(new THREE.BoxGeometry(.8,.65,.06),glass,-1.7+i*.95,.18,1.18);
- for(const x of [-1.8,1.8])for(const z of [-.9,.9]){
-  const line=part(new THREE.CylinderGeometry(.035,.035,4.7,6),rope,x,3.8,z);line.rotation.z=(x<0?-.12:.12)}
- for(const x of [-1.5,1.5]){const wheel=part(new THREE.CylinderGeometry(.42,.42,.24,10),dark,x,-.92,1.1);wheel.rotation.x=Math.PI/2;
-  const other=part(new THREE.CylinderGeometry(.42,.42,.24,10),dark,x,-.92,-1.1);other.rotation.x=Math.PI/2}
- const sign=document.createElement('canvas');sign.width=512;sign.height=128;const ctx=sign.getContext('2d');
- ctx.fillStyle='#102747';ctx.fillRect(0,0,512,128);ctx.fillStyle='#ffe14a';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText('ZAYNITE AIR',256,82);
- const label=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sign),depthTest:false}));label.scale.set(5,1.25,1);label.position.set(0,10.8,0);bus.add(label);
- return bus
-}
 // ---------- building ----------
 function mkPiece(t,gx,by,gz,fx,fz,mat){for(let k=0;k<brot;k++){const q=fx;fx=-fz;fz=q}const ax=Math.abs(fx)>Math.abs(fz);let w=4,h=.3,dp=4,cy,box={},ramp=null;
  if(t==0){w=ax?.3:4;dp=ax?4:.3;h=4;cy=by+2;box={y0:by,y1:by+4}}else if(t==1||t==3){cy=(t==1?by:by+4)-.15;box={y0:cy-.15,y1:cy+.15,walk:1}}
@@ -313,15 +292,17 @@ function feedN(t){feed(t);if(duo&&!isGuest)send({t:'f',m:t})}
 function hurt(e,a,by){if(!e.alive||e.god)return;if(e.sh>0){const s=Math.min(e.sh,a);e.sh-=s;a-=s}e.hp-=a;if(e.isP&&a>=1){$('vig').style.opacity=.9;setTimeout(()=>$('vig').style.opacity=0,200)}
  if(e.hp<=0){e.hp=0;e.alive=false;e.mesh.visible=false;if(by){by.kills++;feedN(by.name+' eliminated '+e.name)}else feedN(e.name+' was lost to the storm');
   if(e.isBot||e.isPeter){botParts=botParts.filter(o=>o.userData.ent!==e&&!(e.gun&&o.parent===e.gun));addPickN(e.x+.5,e.y,e.z,{k:'w',wk:e.wk,r:e.rar});addPickN(e.x-.5,e.y,e.z,{k:'ammo'})}
-  const left=ents.filter(x=>x.alive).length;if(e===P)startSpec(by,left+1);else if(e===TM)send({t:'dead',by:by?by.name:'the storm',place:left+1});
+  const left=ents.filter(x=>x.alive).length;if(e===P)startSpec(by,left+1);else if(e.isRem)sendTo(e.conn,{t:'dead',by:by?by.name:'the storm',place:left+1});
   checkEnd()}}
-function checkEnd(){const hum=(P.alive?1:0)+(TM&&TM.alive?1:0),bl=bots.filter(b=>b.alive).length+peters.filter(p=>p.alive).length;
- if(hum&&!bl){finish(true,1);send({t:'end',w:1,pl:1})}else if(!hum&&bl<=1){specOver();send({t:'so'})}}
+function checkEnd(){if(phase!='play')return;const hum=[P].concat(REM).filter(x=>x.alive),others=bots.filter(b=>b.alive).length+peters.filter(p=>p.alive).length;
+ const teams=new Set(hum.map(h=>h.team));
+ if(hum.length&&!others&&teams.size==1){const wt=hum[0].team,win=P.team==wt;finish(win,win?1:2);send({t:'end',w:wt})}
+ else if(!hum.length&&others<=1){specOver();send({t:'so'})}}
 function finish(win,place){ended=true;document.exitPointerLock&&document.exitPointerLock();$('end').classList.remove('hide');$('end').style.background=win?'radial-gradient(circle,#e8b400,#6b3b00)':'radial-gradient(circle,#4a1030,#12081c)';
  $('et').textContent=win?'VICTORY ROYALE':'ELIMINATED';$('es').textContent=(win?(duo?'Your duo is the last one standing! ':'You are the last one standing! '):'You placed #'+place+'. ')+'Eliminations: '+P.kills}
 function tracer(a,b,c,nn){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:c||0xffe680,transparent:true}));scene.add(l);tracers.push({l,t:.09});
- if(!nn&&duo&&outTr.length<80)outTr.push([r1(a.x),r1(a.y),r1(a.z),r1(b.x),r1(b.y),r1(b.z),c||0xffe680])}
-function drawTr(l){if(!l)return;for(const t of l)tracer(new V3(t[0],t[1],t[2]),new V3(t[3],t[4],t[5]),t[6],true)}
+ if(!nn&&duo&&outTr.length<80)outTr.push([r1(a.x),r1(a.y),r1(a.z),r1(b.x),r1(b.y),r1(b.z),c||0xffe680,me])}
+function drawTr(l){if(!l)return;for(const t of l){if(t[7]===me)continue;tracer(new V3(t[0],t[1],t[2]),new V3(t[3],t[4],t[5]),t[6],true)}}
 function shoot(){const w=W[P.wk],it=P.inv[P.wk];if(it.mag<=0){reload();return}it.mag--;P.cool=w.r;const cd=new V3();cam.getWorldDirection(cd);const o=cam.position.clone(),
   mz=new V3(P.x-Math.sin(P.yaw)*.8,P.y+1.3,P.z-Math.cos(P.yaw)*.8),all=solid.concat(botParts);
  let aimT=null;if(HK.aim||HK.auto){let bs=1e9;for(const b of bots.concat(peters)){if(!b.alive)continue;const dx=b.x-o.x,dy=b.y+1.85-o.y,dz=b.z-o.z,L=Math.hypot(dx,dy,dz);if(L>350||L<1)continue;const dot=(dx*cd.x+dy*cd.y+dz*cd.z)/L;if(dot<.35)continue;const sc=L*(1-dot);if(sc<bs&&los(o.x,o.y,o.z,b.x,b.y+1.85,b.z)){bs=sc;aimT=b}}}
@@ -330,7 +311,7 @@ function shoot(){const w=W[P.wk],it=P.inv[P.wk];if(it.mag<=0){reload();return}it
   if(th<dist){dist=th;hit=true}else if(h&&h.object.userData.ent)ent=h.object.userData.ent;
   const end=hit?o.clone().addScaledVector(d,dist):o.clone().addScaledVector(d,150);tracer(mz,end);
   if(ent){const e=ent;let dm=w.d*RARS[it.r][2]*(h.object.userData.head?2:1);if(w.p>1)dm*=Math.max(.2,1-dist/35);
-   if(gst()){if(e.isBot)send({t:'dmg',i:e.bi,a:dm});else if(e.isPeter)send({t:'dmg',p:e.pi,a:dm})}else hurt(e,dm,P);
+   if(gst()){if(e.isBot)send({t:'dmg',i:e.bi,a:dm});else if(e.isPeter)send({t:'dmg',p:e.pi,a:dm});else if(e.isRem)send({t:'dmgp',pid:e.pid,a:dm})}else hurt(e,dm,P);
    const m=$('hm');m.style.color=h.object.userData.head?'#f44':'#fff';m.style.opacity=1;setTimeout(()=>m.style.opacity=0,120)}}
  P.pitch-=w.p>1?.03:.006;if(it.mag<=0&&P.ammo[P.wk]>0)reload()}
 function reload(){const w=W[P.wk],it=P.inv[P.wk];if(P.rel>0||it.mag>=w.m||P.ammo[P.wk]<=0)return;P.rel=w.rl}
@@ -346,6 +327,10 @@ function interact(nn){const n=nn||nearI();if(!n)return;if(n.k=='c')openChest(n.o
 // ---------- bots ----------
 // bots fight each other fast (hunt mode, longer range, quicker fire) but are NOT aimbots against players: reaction delay, misses, spread, and they need line of sight
 function botAI(b,dt){b.cd-=dt;b.th-=dt;b.ph+=dt;if(b.rt>0)b.rt-=dt;const w=W[b.wk];
+ if(b.inbus){if(busT<b.dropT){const bp=busPos(busT);b.x=bp.x;b.z=bp.z;b.y=BUS.alt;b.mesh.visible=false;return}
+  b.inbus=false;const pk=sites.filter(q=>Math.hypot(q.x-b.x,q.z-b.z)<650),q=pk.length&&R()<.75?pk[(R()*pk.length)|0]:null;let tx=q?q.x+rr(-8,8):b.x+rr(-250,250),tz=q?q.z+rr(-8,8):b.z+rr(-250,250);const tr=Math.hypot(tx,tz);if(tr>IRAD*.92){tx*=IRAD*.92/tr;tz*=IRAD*.92/tr}b.tgx=tx;b.tgz=tz;b.y=BUS.alt-3}
+ if(b.glide){const dx=b.tgx-b.x,dz=b.tgz-b.z,d=Math.hypot(dx,dz);if(d>2){const st=Math.min(18*dt,d);b.x+=dx/d*st;b.z+=dz/d*st;b.fy=Math.atan2(-dx/d,-dz/d)}b.y-=10*dt;const g=gnd(b.x,b.z,b.y);if(b.y<=g){b.y=g;b.glide=false}b.chute.visible=b.glide;
+  b.mesh.position.set(b.x,b.y,b.z);b.mesh.visible=Math.hypot(b.x-P.x,b.z-P.z)<340;b.mesh.rotation.y=b.fy;return}
  if(b.th<=0){b.th=.5;let best=null,bd=80;for(const e of ents)if(e!==b&&e.alive&&!e.glide){const d=Math.hypot(e.x-b.x,e.z-b.z);if(d<bd){bd=d;best=e}}
   if(best!==b.en)b.rt=best?(best.isBot?rr(.15,.4):rr(.55,1.0)):0;
   b.en=best;b.ed=bd;
@@ -368,25 +353,23 @@ function botAI(b,dt){b.cd-=dt;b.th-=dt;b.ph+=dt;if(b.rt>0)b.rt-=dt;const w=W[b.w
   else{const vb=!!e.isBot;b.cd=vb?w.r*1.6+.25+R()*.2:w.r*2.6+.45+R()*.3;
    const miss=R()>=cl((vb?.75:.4)-b.ed/(vb?200:150),vb?.2:.06,vb?.7:.38),sg=R()<.5?-1:1,off=miss?rr(1.2,3.2)+b.ed*.04:0;
    const a=new V3(b.x,b.y+1.3,b.z),c=new V3(e.x+rr(-.4,.4)+(miss?sg*off:0),e.y+1.2,e.z+rr(-.4,.4)+(miss?-sg*off:0));
-   if(Math.hypot(b.x-P.x,b.z-P.z)<180||(TM&&Math.hypot(b.x-TM.x,b.z-TM.z)<180))tracer(a,c,0xff9a6a);
+   if(Math.hypot(b.x-P.x,b.z-P.z)<180||REM.some(r=>r.alive&&Math.hypot(b.x-r.x,b.z-r.z)<180))tracer(a,c,0xff9a6a);
    if(!miss)hurt(e,w.d*RARS[b.rar][2]*(w.p>1?3:1)*(vb?1.1:.5),b)}}
- b.mesh.position.set(b.x,b.y,b.z);b.mesh.visible=Math.hypot(b.x-P.x,b.z-P.z)<340;let da=b.fy-b.mesh.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));b.mesh.rotation.y+=da*Math.min(1,dt*10);const L=b.mesh.userData.legs,s=Math.sin(b.ph*9)*(b.moving?.8:0);L[0].rotation.x=s;L[1].rotation.x=-s}
+ b.chute.visible=false;b.mesh.position.set(b.x,b.y,b.z);b.mesh.visible=Math.hypot(b.x-P.x,b.z-P.z)<340;let da=b.fy-b.mesh.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));b.mesh.rotation.y+=da*Math.min(1,dt*10);const L=b.mesh.userData.legs,s=Math.sin(b.ph*9)*(b.moving?.8:0);L[0].rotation.x=s;L[1].rotation.x=-s}
 // remote entities (duo partner everywhere, bots on the guest): smooth toward the last received position
 function remoteUpd(e,dt){const k=Math.min(1,dt*12),ox=e.x,oz=e.z;e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k;e.z+=(e.tz-e.z)*k;let da=e.tf-e.fy;da=Math.atan2(Math.sin(da),Math.cos(da));e.fy+=da*k;
  e.mesh.position.set(e.x,e.y,e.z);e.mesh.rotation.y=e.fy;const mv=e.moving||Math.hypot(e.x-ox,e.z-oz)/Math.max(dt,1e-3)>.5;e.ph+=dt;const L=e.mesh.userData.legs,s=Math.sin(e.ph*9)*(mv?.8:0);L[0].rotation.x=s;L[1].rotation.x=-s;
- if(e.chute)e.chute.visible=!!e.glide;e.mesh.scale.y=e.crouch?.78:1}
+ if(e.chute)e.chute.visible=!!e.glide;e.mesh.scale.y=e.crouch?.78:1;if(e.isRem)e.mesh.visible=!e.inbus&&e.alive}
 // ---------- player ----------
-function upP(dt){if(P.busRiding&&((keys.Space||GP.jump)||busAge>=7)){P.busRiding=false;P.glide=true;P.chute.visible=true;feed('Jumped from the Battle Bus!')}
- const ix=cl((keys.KeyD?1:0)-(keys.KeyA?1:0)+GP.x+AU.x,-1,1),iz=cl((keys.KeyW?1:0)-(keys.KeyS?1:0)+GP.z+AU.z,-1,1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let mx=ix*cy-iz*sy,mz=-ix*sy-iz*cy;const l=Math.hypot(mx,mz);if(l>0){mx/=l;mz/=l}
- P.crouch=!!(keys.KeyC||GP.crouch)&&!P.glide&&!P.busRiding;P.aim=!!(mouse[2]||GP.aim||(QAIM&&keys.KeyQ))&&!build;const sp=(P.fly?4:1)*(P.glide?14:P.crouch?2.8:(keys.ShiftLeft||keys.ShiftRight||GP.sprint||AU.sprint)&&iz>0?9:5.5);if(P.glide&&!l){mx=-sy;mz=-cy}
- const mv=!P.busRiding&&(l>0||P.glide);if(mv){P.x+=mx*sp*dt;P.z+=mz*sp*dt}const r=Math.hypot(P.x,P.z),lim=192*SC*5;if(r>lim){P.x*=lim/r;P.z*=lim/r}push(P,.5,P.crouch?1.2:1.8);
- if(P.busRiding&&battleBus){P.vy=0;P.x=battleBus.position.x+(P.busOffsetX||0);P.y=battleBus.position.y+1.5;P.z=battleBus.position.z+(P.busOffsetZ||0)}
- else if(P.fly){P.vy=0;P.y+=((keys.Space||GP.jump?1:0)-(keys.KeyC||GP.crouch?1:0))*22*dt}else{if(P.glide)P.vy=-8;else P.vy-=26*dt;P.y+=P.vy*dt}const g=gnd(P.x,P.z,P.y);
+function upP(dt){const ix=cl((keys.KeyD?1:0)-(keys.KeyA?1:0)+GP.x+AU.x,-1,1),iz=cl((keys.KeyW?1:0)-(keys.KeyS?1:0)+GP.z+AU.z,-1,1),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);let mx=ix*cy-iz*sy,mz=-ix*sy-iz*cy;const l=Math.hypot(mx,mz);if(l>0){mx/=l;mz/=l}
+ P.crouch=!!(keys.KeyC||GP.crouch)&&!P.glide;P.aim=!!(mouse[2]||GP.aim||(QAIM&&keys.KeyQ))&&!build;const sp=(P.fly?4:1)*(P.glide?14:P.crouch?2.8:(keys.ShiftLeft||keys.ShiftRight||GP.sprint||AU.sprint)&&iz>0?9:5.5);if(P.glide&&!l){mx=-sy;mz=-cy}
+ const mv=l>0||P.glide;if(mv){P.x+=mx*sp*dt;P.z+=mz*sp*dt}if(phase=='pre'){const px=P.x-PIS.x,pz=P.z-PIS.z,pr=Math.hypot(px,pz);if(pr>37){P.x=PIS.x+px*37/pr;P.z=PIS.z+pz*37/pr}}else{const r=Math.hypot(P.x,P.z),lim=192*SC*5;if(r>lim){P.x*=lim/r;P.z*=lim/r}}push(P,.5,P.crouch?1.2:1.8);
+ if(P.fly){P.vy=0;P.y+=((keys.Space||GP.jump?1:0)-(keys.KeyC||GP.crouch?1:0))*22*dt}else{if(P.glide)P.vy=-8;else P.vy-=26*dt;P.y+=P.vy*dt}const g=gnd(P.x,P.z,P.y);
  if(P.y<=g){if(P.vy<-11)P.land=.3;P.y=g;P.vy=0;P.grounded=true;if(P.glide){P.glide=false;P.chute.visible=false}}else P.grounded=false;
  if((keys.Space||GP.jump||AU.jump)&&P.grounded){P.vy=9.5;P.grounded=false;P.y+=.05}
  P.chute.visible=P.glide;P.cool-=dt;P.land=Math.max(0,P.land-dt);
  if(P.rel>0){P.rel-=dt;if(P.rel<=0){const w=W[P.wk],it=P.inv[P.wk],tk=Math.min(w.m-it.mag,P.ammo[P.wk]);it.mag+=tk;P.ammo[P.wk]-=tk}}
- if((mouse[0]||GP.fire||AU.fire)&&!build&&P.cool<=0&&P.rel<=0&&!P.glide&&(lock||drag||GP.on||HK.auto))shoot();
+ if((mouse[0]||GP.fire||AU.fire)&&phase=='play'&&!build&&P.cool<=0&&P.rel<=0&&!P.glide&&(lock||drag||GP.on||HK.auto))shoot();
  const fy=(mouse[0]||GP.fire||AU.fire||P.aim)?P.yaw:(mv?Math.atan2(-mx,-mz):P.fy);let da=fy-P.fy;da=Math.atan2(Math.sin(da),Math.cos(da));P.fy+=da*Math.min(1,dt*14);
  P.mesh.position.set(P.x,P.y,P.z);P.mesh.rotation.y=P.fy;P.mesh.scale.y=(P.crouch?.78:1)*(P.land>0?.88:1);P.ph+=dt*(mv&&P.grounded?sp*.7:0);
  const L=P.mesh.userData.legs,s=P.grounded&&mv?Math.sin(P.ph*1.6)*.9:(P.grounded?0:.5);L[0].rotation.x=s;L[1].rotation.x=-s;
@@ -404,6 +387,7 @@ function drawMap(c,cx,cz,vr){const s=c.width,x=c.getContext('2d'),sc=mapC.width/
  const w=(a,b)=>[(a-cx)/(2*vr)*s+s/2,(b-cz)/(2*vr)*s+s/2],k=s/(2*vr),S=storm,[ox,oz]=w(S.cx,S.cz);x.beginPath();x.rect(0,0,s,s);x.arc(ox,oz,S.r*k,0,6.283,true);x.fillStyle='rgba(130,40,210,.4)';x.fill('evenodd');
  x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(ox,oz,S.r*k,0,6.283);x.stroke();if(S.st=='shrink'||S.i<ST.length-1){const nx=S.st=='shrink'?S.tx:S.cx,nz=S.st=='shrink'?S.tz:S.cz,[tx,tz]=w(nx,nz);x.strokeStyle='#6cf';x.beginPath();x.arc(tx,tz,(S.st=='shrink'?S.tr:ST[Math.min(S.i+1,4)][0])*k,0,6.283);x.stroke()}
  x.fillStyle='#fff';sites.forEach(h=>{const[a,b]=w(h.x,h.z);x.fillRect(a-3,b-3,6,6)});x.fillStyle='#ffd23a';chests.forEach(h=>{if(!h.open){const[a,b]=w(h.x,h.z);x.fillRect(a-1.5,b-1.5,3,3)}});
+ if(BUS&&phase=='play'){const[a0,b0]=w(BUS.sx,BUS.sz),[a1,b1]=w(BUS.ex,BUS.ez);x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.setLineDash([8,8]);x.beginPath();x.moveTo(a0,b0);x.lineTo(a1,b1);x.stroke();x.setLineDash([]);const bp=busPos(Math.min(busT,BUS.dur)),[e0,f0]=w(bp.x,bp.z);x.fillStyle='#3af';x.fillRect(e0-5,f0-5,10,10);x.strokeStyle='#fff';x.strokeRect(e0-5,f0-5,10,10)}
  if(TM&&TM.alive){const[a,b]=w(TM.x,TM.z);x.fillStyle='#39e07a';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(a,b,5,0,6.283);x.fill();x.stroke()}
  const[px,pz]=w(P.x,P.z);x.save();x.translate(px,pz);x.rotate(-P.yaw);x.fillStyle='#3af';x.strokeStyle='#fff';x.beginPath();x.moveTo(0,-8);x.lineTo(6,6);x.lineTo(-6,6);x.closePath();x.fill();x.stroke();x.restore()}
 const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -414,11 +398,11 @@ function ui(){const it=P.inv[P.wk],w=W[P.wk];$('hpb').style.width=P.hp+'%';$('sh
  const sl=$('slots').children;for(let i=0;i<6;i++){const d=sl[i];let h='',c='#666',on=0;
   if(i<4){if(build){h='<b>'+(i+1)+'</b> '+BN[i];on=i==bt}else{const k=WK[i],o=P.inv[k];h='<b>'+(i+1)+'</b> '+(o?W[k].n+'<br>'+o.mag+'/'+P.ammo[k]:'—');if(o)c=RARS[o.r][1];on=P.wk==k}}else h='<b>'+(i+1)+'</b> '+(i==4?'Medkit x'+P.med:'Shield x'+P.shp);
   d.innerHTML=h;d.style.borderColor=c;d.className='s'+(on?' on':'')}
- const n=nearI();let t='';if(!build&&n){t=n.k=='c'?'[E] Open chest':n.k=='r'?'[E] Mine rock (+20 stone)':n.k=='t'?'[E] Chop tree (+25 wood)':'[E] Pick up '+(n.o.o.k=='w'?RARS[n.o.o.r][0]+' '+W[n.o.o.wk].n:n.o.o.k=='ammo'?'ammo':n.o.o.k=='med'?'medkit':'shield potion')} if(P.busRiding)t='Battle Bus — press Space / ✕ to drop';else if(P.glide)t='Gliding — steer with WASD';if(ed)t='EDIT: click/drag tiles · F confirm · R reset · right-click cancel';else if(build&&!P.glide)t=EDITON?'[F] Simple Edit: aim at a zone, press to apply (again = restore)':'[F] Grid edit the piece you are aiming at';$('hint').textContent=t;
- const out=Math.hypot(P.x-storm.cx,P.z-storm.cz)>storm.r&&!P.glide;$('storm').style.opacity=out?.9:0;drawMap($('mini'),P.x,P.z,350);if(!$('map').classList.contains('hide'))drawMap($('bigmap'),0,0,2400)}
+ const n=nearI();let t='';if(!build&&n){t=n.k=='c'?'[E] Open chest':n.k=='r'?'[E] Mine rock (+20 stone)':n.k=='t'?'[E] Chop tree (+25 wood)':'[E] Pick up '+(n.o.o.k=='w'?RARS[n.o.o.r][0]+' '+W[n.o.o.wk].n:n.o.o.k=='ammo'?'ammo':n.o.o.k=='med'?'medkit':'shield potion')}if(P.glide)t=P.inbus?(busT<5?'DOORS WILL OPEN IN '+Math.ceil(5-busT)+'s':'Press SPACE to jump from the battle bus'):'Gliding — steer with WASD';if(ed)t='EDIT: click/drag tiles · F confirm · R reset · right-click cancel';else if(build&&!P.glide)t=EDITON?'[F] Simple Edit: aim at a zone, press to apply (again = restore)':'[F] Grid edit the piece you are aiming at';$('hint').textContent=t;
+ const out=phase=='play'&&Math.hypot(P.x-storm.cx,P.z-storm.cz)>storm.r&&!P.glide;$('storm').style.opacity=out?.9:0;if(phase=='play'){drawMap($('mini'),P.x,P.z,350);if(!$('map').classList.contains('hide'))drawMap($('bigmap'),0,0,2400)}}
 // ---------- pirate token + hack terminal ----------
 // every chest a human opens has a 1 in TOKP chance to hold the one Pirate Token of the match; whoever opens that chest gets it
-function rollToken(who){if(!who||TOKGIVEN)return;if(Math.random()<1/TOKP){TOKGIVEN=true;if(who=='me')giveTok();else{send({t:'tok'});feed('Your duo found the PIRATE TOKEN!')}}}
+function rollToken(who){if(!who||TOKGIVEN)return;if(Math.random()<1/TOKP){TOKGIVEN=true;if(who=='me')giveTok();else{if(who.conn)sendTo(who.conn,{t:'tok'});feed(who.name+' found the PIRATE TOKEN!')}}}
 function giveTok(){if(TOK)return;TOK=true;$('tok').classList.remove('hide');$('hack').classList.remove('hide');feed('☠ You found the PIRATE TOKEN! Hack terminal unlocked (7 8 9 0 - , H frees the mouse)')}
 function hkUI(){const q=(w,t)=>{const b=document.querySelector('#hack [data-h='+w+']');if(b)b.textContent=t};q('aim','[8] AIMBOT: '+(HK.aim?'ON':'OFF'));q('god','[9] INVINCIBLE: '+(HK.god?'ON':'OFF'));q('fly','[0] FLYING: '+(HK.fly?'ON':'OFF'));q('mats','[I] INFINITE MATS: '+(HK.mats?'ON':'OFF'));q('auto','[O] BECOME PETERBOT: '+(HK.auto?'ON':'OFF'))}
 function hk(w){if(!TOK||!P||!P.alive||ended)return;
@@ -444,7 +428,7 @@ function entBuild(x,y,z,yaw,t,mi){if(!MATS)return null;const tg=btFor(x,y,z,yaw,
 function minePlace(arr,x,y,z,yaw,t){const k=entBuild(x,y,z,yaw,t,1);if(k){arr.push(k);if(arr.length>40){const o=arr.shift(),op=pcs.find(q=>q.key===o);if(op){delPiece(op);if(duo)send({t:'rb',k:o})}}}}
 function mineEdit(arr){if(!arr.length)return;const k=arr[(R()*arr.length)|0],pc=pcs.find(q=>q.key===k);if(!pc)return;const m=Array(9).fill(false);if(R()<.75){const ks=Object.keys(PRE);PRE[ks[(R()*ks.length)|0]].forEach(i=>m[i]=true)}applyMaskN(pc,m)}
 function peterAI(p,dt){p.cd-=dt;p.th-=dt;p.bt-=dt;p.ph+=dt;if(p.rt>0)p.rt-=dt;
- if(p.th<=0){p.th=.3;let best=null,bd=1e9;for(const e of [P,TM]){if(e&&e.alive&&!e.glide){const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<bd){bd=d;best=e}}}
+ if(p.th<=0){p.th=.3;let best=null,bd=1e9;for(const e of [P].concat(REM)){if(e&&e.alive&&!e.glide){const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<bd){bd=d;best=e}}}
   if(best&&best!==p.en)p.rt=.25;p.en=best;p.ed=bd;
   if(p.moving&&Math.hypot(p.x-p.lx,p.z-p.lz)<.4)p.stuck++;else p.stuck=0;p.lx=p.x;p.lz=p.z;if(R()<.35)p.sd*=-1}
  const e=p.en;let mx=0,mz=0;p.moving=false;
@@ -481,246 +465,183 @@ function fortAt(cx,cz,by){const wm=new THREE.MeshLambertMaterial({color:0xb9b2a0
  mk(wl,wm);mk(fl,fm)}
 function buildFort(){const cx=Math.round(P.x/4)*4,cz=Math.round(P.z/4)*4,by=Math.round(H(cx,cz)*4)/4;
  fortAt(cx,cz,by);if(duo)send({t:'fort',x:cx,z:cz,y:by});P.x=cx;P.z=cz;P.y=by+FLEV*4+1;P.vy=0;feed('☠ 2,000 ft fort built (about 612 units tall) - you were lifted to the top!')}
-// ---------- duo networking ----------
-const DST=t=>$('dst').textContent=t;
-function gamePortUrl(){
- const u=new URL(location.href);u.pathname='/zaynite.html';u.search='';u.hash='';
- if(u.port)u.port='8241';else if(/-8240(?=\.|$)/.test(u.hostname))u.hostname=u.hostname.replace(/-8240(?=\.|$)/,'-8241');else u.port='8241';
- return u.href}
-function matchApiUrl(path){
- const base=(window.ZAYNITE_MATCH_API||'').trim();
- if(base)return new URL(path,base.endsWith('/')?base:base+'/').href;
- if(location.hostname.endsWith('github.io'))throw new Error('Matchmaking backend is not configured. Deploy the Cloudflare Worker and set its URL in matchmaking-config.js.');
- return new URL(path,location.origin).href}
-async function matchApi(path,options={}){
- const res=await fetch(matchApiUrl(path),{...options,headers:{Accept:'application/json','Content-Type':'application/json',...(options.headers||{})}});
- const text=res.status==204?'':await res.text();let data={};
- if(text){try{data=JSON.parse(text)}catch{
-  if((res.headers.get('content-type')||'').includes('text/html')||text.trimStart().startsWith('<')){
-   if(location.port==='8240'||/-8240(?=\.|$)/.test(location.hostname))
-    throw new Error('Port 8240 is the proxy UI. Start the app and open the game on port 8241: '+gamePortUrl());
-   throw new Error('Matchmaking API returned HTML, not JSON. Verify the Cloudflare Worker URL in matchmaking-config.js and deploy it.');
-  }
-  throw new Error('Matchmaking API returned invalid JSON. Check the server logs and try again.')}}
- if(!res.ok)throw new Error(data.error||'Matchmaking request failed ('+res.status+').');
- return data}
-function matchCountdown(ms){const s=Math.max(0,Math.ceil(ms/1000));return '00:'+String(s).padStart(2,'0')}
-async function refreshMatches(){
- const box=$('matchList');if(!box)return;
- try{const rooms=await matchApi('/api/matches');box.replaceChildren();
-  if(!rooms.length){box.className='match-empty';box.textContent='No public matches yet. Host one to start the 40-second countdown.';return}
-  box.className='';
-  for(const room of rooms){const row=document.createElement('div');row.className='match-row';
-   const label=document.createElement('span');label.textContent='Island Royale · '+room.players+'/'+room.maxPlayers+' players · starts in '+matchCountdown(room.remainingMs);
-   const join=document.createElement('button');join.textContent=room.status==='waiting'?'JOIN':'STARTING';join.disabled=room.status!=='waiting'||room.players>=room.maxPlayers;
-   join.onclick=()=>joinLobby(room.id);row.append(label,join);box.append(row)}
- }catch(error){box.className='match-empty';box.textContent='Match list unavailable: '+error.message}
-}
-function startMatchList(){
- refreshMatches();if(matchListTimer)clearInterval(matchListTimer);matchListTimer=setInterval(refreshMatches,3000)}
-function startPublicHeartbeat(){
- if(matchPollTimer)clearInterval(matchPollTimer);
- matchPollTimer=setInterval(async()=>{
-  if(!publicMatchId||!publicPlayerId)return;
-  try{
-   const state=await matchApi('/api/matches/'+encodeURIComponent(publicMatchId)+'/heartbeat',{method:'POST',body:JSON.stringify({playerId:publicPlayerId})});
-   if(isHost&&!started)DST('Public match · '+state.players+'/'+state.maxPlayers+' players · '+matchCountdown(state.remainingMs));
-   if(isHost&&state.status!=='waiting'&&!started)launchPublicMatch();
-   refreshMatches()
-  }catch(error){if(!started)DST('Matchmaking connection lost: '+error.message);console.error('Matchmaking heartbeat failed:',error);clearInterval(matchPollTimer);matchPollTimer=null}
- },1000)}
-function leavePublicMatch(){
- if(matchPollTimer)clearInterval(matchPollTimer);matchPollTimer=null;
- if(!publicMatchId||!publicPlayerId){publicMatch=false;publicLaunching=false;publicStartInfo=null;return}
- const body=JSON.stringify({playerId:publicPlayerId});let url;
- try{url=matchApiUrl('/api/matches/'+encodeURIComponent(publicMatchId)+'/leave')}
- catch(error){console.warn(error.message);publicMatchId=publicPlayerId='';publicMatch=false;publicLaunching=false;publicStartInfo=null;return}
- fetch(url,{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},body,keepalive:true}).catch(error=>console.warn('Could not leave public match:',error));
- publicMatchId=publicPlayerId='';publicMatch=false;publicLaunching=false;publicStartInfo=null}
-function launchPublicMatch(){
- if(!isHost||!publicMatch||publicLaunching||started)return;
- publicLaunching=true;
- publicStartInfo={t:'start',seed:(Math.random()*4294967296)>>>0,sx:rr(-1200,1200),sz:rr(-1200,1200)};
- matchApi('/api/matches/'+encodeURIComponent(publicMatchId)+'/start',{method:'POST',body:JSON.stringify({playerId:publicPlayerId})})
-  .then(()=>{if(partner)send(publicStartInfo);startMatch(publicStartInfo.seed,publicStartInfo.sx,publicStartInfo.sz)})
-  .catch(error=>{publicLaunching=false;DST('Could not start public match: '+error.message);console.error('Could not start public match:',error)})}
-const CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function genCode(){let s='';for(let i=0;i<5;i++)s+=CODEC[(Math.random()*CODEC.length)|0];return s}
-function send(m){try{if(conn&&conn.open)conn.send(m)}catch(e){}}
-function resetLobbyUI(){lobbyStarting=false;$('mkd').textContent='CREATE DUO LOBBY';$('jnd').textContent='JOIN DUO';$('createPublic').textContent='HOST MATCH';$('play').style.opacity=1;DST('')}
-let lobbyGeneration=0;
-function killPeer(){
- const oldConn=conn,oldPeer=peer;
- leavePublicMatch();
- conn=peer=null;lobbyOn=partner=isHost=isGuest=false;lobbyGeneration++;
- try{oldConn&&oldConn.close()}catch(e){console.warn('Could not close the lobby connection:',e)}
- try{oldPeer&&oldPeer.destroy()}catch(e){console.warn('Could not close the lobby signaling connection:',e)}
- resetLobbyUI();startMatchList()
-}
-const PCFG={host:'0.peerjs.com',port:443,path:'/',secure:true,debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
+// ---------- online matchmaking, pre-game island, battle bus ----------
+const DST=t=>{const e=$('dst');if(e)e.textContent=t};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cleanName=t=>String(t||'').replace(/[^\w \-\.]/g,'').trim().slice(0,14);
+const CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',MMT='zaynite-royale-xl-matchboard-9k2';
+const teamOf=pid=>MODE=='duos'?Math.floor(pid/2):pid;
+let worldReady=false,loopOn=false,HELLO=0,rosterT=0,nextPid=1,pubT=null,busMesh=null;const inQ=[];
+function genCode(){let t='';for(let i=0;i<5;i++)t+=CODEC[(Math.random()*CODEC.length)|0];return t}
+function send(m){if(isHost){for(const c of conns)if(c.open)try{c.send(m)}catch(e){}}else if(conn&&conn.open)try{conn.send(m)}catch(e){}}
+function sendTo(c,m){try{if(c&&c.open)c.send(m)}catch(e){}}
+function relay(m,from){for(const c of conns)if(c!==from&&c.open)try{c.send(m)}catch(e){}}
+const PCFG={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}],iceCandidatePoolSize:4}};
-function lobbyErrorMessage(error){
- const type=error&&error.type||'unknown';
- if(type=='peer-unavailable')return 'No lobby is online with that code. Check the code and make sure the host is still waiting.';
- if(type=='unavailable-id')return 'That lobby code is already in use. Create the lobby again to get a new code.';
- if(type=='network'||type=='socket-error'||type=='socket-closed')return 'Could not reach the lobby server. Check your connection and try again.';
- if(type=='server-error')return 'The lobby server returned an error. Please try again in a moment.';
- if(type=='browser-incompatible')return 'This browser does not support online lobbies. Try a current version of Chrome, Edge, or Firefox.';
- return 'Lobby connection failed ('+type+'). Check your connection and try again.';
-}
-function failLobby(p,message){
- if(peer!==p)return;
- const oldConn=conn;
- leavePublicMatch();
- conn=peer=null;lobbyOn=partner=isHost=isGuest=false;lobbyGeneration++;
- try{oldConn&&oldConn.close()}catch(e){console.warn('Could not close the lobby connection:',e)}
- try{p.destroy()}catch(e){console.warn('Could not close the lobby signaling connection:',e)}
- resetLobbyUI();DST(message);startMatchList()
-}
-function mkHost(retries=0,generation,makePublic=false){
- if(typeof Peer==='undefined'){DST('Online play needs internet (PeerJS did not load)');return}
- if(retries===0){if(lobbyStarting)return;generation=++lobbyGeneration;lobbyStarting=true;publicMatch=makePublic;$('mkd').textContent='CANCEL LOBBY'}
- const code=genCode();DST('Creating lobby…');
- let p;
- try{p=new Peer('iroyale-'+code,PCFG)}catch(e){resetLobbyUI();DST('Could not start the lobby: '+e.message);return}
- peer=p;
- setTimeout(()=>{if(peer===p&&!lobbyOn)failLobby(p,'Cannot reach the lobby server. Check your connection and try creating the lobby again.')},12000);
- p.on('open',async()=>{
-  if(peer!==p)return;lobbyStarting=false;duoCode=code;lobbyOn=true;isHost=true;$('mkd').textContent='LEAVE LOBBY';
-  if(makePublic){try{const room=await matchApi('/api/matches',{method:'POST',body:JSON.stringify({code,peerId:p.id})});publicMatchId=room.id;publicPlayerId=room.playerId;publicMatch=true;$('createPublic').textContent='LEAVE MATCH';startPublicHeartbeat();startMatchList();DST('Public match listed · 1/2 players · starts in 00:40')}
-   catch(error){failLobby(p,error.message);return}}
-  else DST('DUO CODE: '+code+'  -  waiting for your partner…')
- });
- p.on('connection',c=>{
-  if(peer!==p)return;
-  if(conn&&conn.open){c.close();return}
-  conn=c;
-  c.on('open',()=>{if(peer!==p||conn!==c)return;partner=true;if(publicMatch&&publicStartInfo)send(publicStartInfo);else if(!publicMatch)DST('DUO CODE: '+duoCode+'  -  partner joined! Press PLAY');send({t:'hi'})});
-  c.on('data',onData);c.on('close',()=>onClose(c));
-  c.on('error',e=>{if(peer!==p||conn!==c)return;console.error('Duo connection error:',e);if(!started){conn=null;partner=false;DST('Partner connection failed. Ask them to rejoin with the same code.');try{c.close()}catch(x){console.warn('Could not close the failed partner connection:',x)}}});
- });
- p.on('error',e=>{
-  if(peer!==p)return;
-  if(e.type=='unavailable-id'&&retries<4){
-   peer=null;try{p.destroy()}catch(x){console.warn('Could not close a rejected lobby:',x)}
-   DST('Lobby code was already in use. Retrying…');
-   setTimeout(()=>{if(lobbyGeneration===generation&&!peer)mkHost(retries+1,generation,makePublic)},250);
-   return
-  }
-  console.error('Duo lobby signaling error:',e);if(!started)failLobby(p,lobbyErrorMessage(e))
- });
- p.on('close',()=>{if(peer===p&&!started)failLobby(p,'The lobby server disconnected. Create the lobby again to continue.')})
-}
-function joinLobby(matchId=''){
- const code=$('jc').value.trim().toUpperCase();
- if(!matchId&&!/^[A-HJ-NP-Z2-9]{5}$/.test(code)){DST('Enter the 5-character lobby code shown by the host.');return}
- if(typeof Peer==='undefined'){DST('Online play needs internet (PeerJS did not load)');return}
- killPeer();DST('Connecting…');
- let p;
- try{p=new Peer(undefined,PCFG)}catch(e){DST('Could not connect to the lobby server: '+e.message);return}
- peer=p;let opened=false;
- setTimeout(()=>{if(peer===p&&!opened)failLobby(p,'Cannot reach the lobby server. Check your connection and try again.')},12000);
- p.on('open',async()=>{
-  if(peer!==p)return;
-  opened=true;DST('Found the server, connecting to the host…');
-  let hostPeerId='iroyale-'+code;
-  if(matchId){try{const room=await matchApi('/api/matches/'+encodeURIComponent(matchId)+'/join',{method:'POST',body:'{}'});publicMatchId=matchId;publicPlayerId=room.playerId;publicMatch=true;hostPeerId=room.peerId;startPublicHeartbeat();startMatchList()}
-   catch(error){failLobby(p,error.message);return}}
-  let c;
-  try{c=p.connect(hostPeerId,{serialization:'json',reliable:true})}
-  catch(e){failLobby(p,'Could not connect to that lobby: '+e.message);return}
-  conn=c;
-  setTimeout(()=>{if(peer===p&&conn===c&&!c.open)failLobby(p,'Could not connect. Check the code and make sure the host is still in the lobby.')},20000);
-  c.on('open',()=>{if(peer!==p||conn!==c)return;isGuest=true;$('jnd').textContent='LEAVE';$('play').style.opacity=.4;DST(publicMatch?'Joined public match · waiting for the Battle Bus…':'Connected to duo '+code+'  -  waiting for the host to press PLAY…')});
-  c.on('data',onData);c.on('close',()=>onClose(c));
-  c.on('error',e=>{if(peer!==p||conn!==c)return;console.error('Duo connection error:',e);if(!started)failLobby(p,lobbyErrorMessage(e))})
- });
- p.on('error',e=>{
-  if(peer!==p)return;
-  console.error('Duo lobby signaling error:',e);if(!started)failLobby(p,lobbyErrorMessage(e))
- });
- p.on('close',()=>{if(peer===p&&!started)failLobby(p,'The lobby server disconnected. Try joining again.')});
-}
-$('mkd').onclick=()=>{if(lobbyStarting||isHost||lobbyOn||isGuest){killPeer();return}mkHost()};
-$('jnd').onclick=()=>{if(isGuest){killPeer();return}if(lobbyOn){killPeer()}joinLobby()};
-$('createPublic').onclick=()=>{if(lobbyStarting||isHost||lobbyOn||isGuest){killPeer();return}mkHost(0,undefined,true)};
-$('refreshMatches').onclick=refreshMatches;
-addEventListener('beforeunload',leavePublicMatch);
-startMatchList();
-function onClose(c=conn){if(c!==conn)return;conn=null;if(!started){if(isHost){partner=false;DST('DUO CODE: '+duoCode+'  -  partner left, waiting…')}else{killPeer();DST('The host closed the lobby')}return}
- if(!duo)return;const wasGuest=isGuest;duo=false;
- if(!wasGuest&&TM){TM.alive=false;TM.mesh.visible=false;feed('Your duo left the match');checkEnd()}
- else if(wasGuest){paused=true;$('pause').textContent='HOST DISCONNECTED';$('pause').classList.remove('hide')}}
-function onData(m){if(!m||!m.t)return;if(!started&&m.t!='start'&&m.t!='ready')return;
- switch(m.t){
- case 'start':duo=true;startMatch(m.seed,m.sx,m.sz);break;
- case 'ready':gReady=true;if(readyRes)readyRes();break;
- case 's':applySnap(m);break;
- case 'p':applyGuestPos(m);break;
- case 'dmg':{const b=m.p!=null?peters[m.p]:bots[m.i];if(b&&b.alive&&TM&&TM.alive)hurt(b,m.a,TM)}break;
- case 'hl':if(TM){TM.hp=Math.min(100,TM.hp+(m.h||0));TM.sh=Math.min(100,TM.sh+(m.s||0))}break;
- case 'oc':{const c=chests[m.i];if(c&&!c.open)openChest(c,'guest')}break;
- case 'co':{const c=chests[m.i];if(c)chestVis(c)}break;
- case 'pk':addPick(m.x,m.y,m.z,m.o,m.id);break;
- case 'rp':{const p=picks.find(q=>q.id===m.id);if(p)rmPick(p,true)}break;
- case 'ch':chopTree(trees[m.i],true);break;
- case 'bd':{const a=m.a;mkPlace(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7])}break;
- case 'rb':{const p=pcs.find(q=>q.key===m.k);if(p)delPiece(p)}break;
- case 'mk':{const p=pcs.find(q=>q.key===m.k);if(p)applyMask(p,m.m)}break;
- case 'tok':giveTok();break;
- case 'pbs':makePeter(m.i,0,0,true);break;
- case 'pbreq':spawnPeter(TM);break;
- case 'god':if(TM)TM.god=!!m.v;break;
- case 'kall':killAll(TM);break;
- case 'fort':fortAt(m.x,m.z,m.y);break;
- case 'f':feed(m.m);break;
- case 'dead':P.alive=false;P.hp=0;P.mesh.visible=false;startSpec({name:m.by,alive:false},m.place);break;
- case 'end':finish(!!m.w,m.pl);break;
- case 'so':specOver();break;}}
-function applyGuestPos(m){if(!TM||!TM.alive)return;const a=m.a;TM.tx=a[0];TM.ty=a[1];TM.tz=a[2];TM.tf=a[3];if(!TM.init){TM.init=1;TM.x=a[0];TM.y=a[1];TM.z=a[2];TM.fy=a[3]}
- const w=WK[a[4]];if(w&&w!==TM.wk){TM.wk=w;setGun(TM)}TM.glide=!!a[5];TM.crouch=!!a[6];drawTr(m.tr)}
-function applySnap(m){if(!gst()||!P)return;
+// --- public match board (ntfy.sh is used as a free shared notice board; PeerJS carries the actual game data)
+function mmPub(o){try{fetch('https://ntfy.sh/'+MMT,{method:'POST',body:JSON.stringify(o),keepalive:true}).catch(()=>{})}catch(e){}}
+function mmAnnounce(){if(phase!='pre'||!isHost||!PUBLIC)return;mmPub({g:'izx1',id:duoCode,name:MYNAME,mode:MODE,n:1+REM.length,max:MAXH})}
+async function mmList(){try{const r=await fetch('https://ntfy.sh/'+MMT+'/json?poll=1&since=30s',{cache:'no-store'}),txt=await r.text(),L={};
+ for(const ln of txt.split('\n')){if(!ln.trim())continue;try{const ev=JSON.parse(ln);if(ev.event!='message')continue;const d=JSON.parse(ev.message);if(d&&d.g=='izx1'&&d.id){const o=L[d.id];if(!o||ev.time>=o.et){d.et=ev.time;L[d.id]=d}}}catch(e){}}
+ return Object.values(L).filter(d=>!d.x)}catch(e){return null}}
+async function mmRefresh(){const box=$('mml');if(!box)return;const L=await mmList();if(L==null){box.textContent='Could not reach the matchmaking board (check your internet). You can still play solo!';return}
+ if(!L.length){box.textContent='No open matches right now. Create one, or press PLAY SOLO to start with bots!';return}
+ box.innerHTML='';L.sort((a,b)=>b.n-a.n);for(const d of L){const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;background:#0007;margin:3px 0;padding:4px 10px';
+  const full=d.n>=d.max;row.innerHTML='<span><b>'+esc(d.name)+"'s match</b> · "+(d.mode=='duos'?'DUOS':'SOLOS')+' · '+(+d.n||1)+'/'+(+d.max||8)+' players</span>';
+  const b=document.createElement('button');b.className='btn';b.style.cssText='font-size:15px;padding:2px 18px;margin:0';b.textContent=full?'FULL':'JOIN';b.disabled=full;b.onclick=()=>joinById(d.id);row.appendChild(b);box.appendChild(row)}}
+async function quickMatch(){DST('Looking for a match…');const L=await mmList(),c=(L||[]).filter(d=>d.n<d.max).sort((a,b)=>b.n-a.n)[0];if(c)joinById(c.id);else mkHost(true)}
+function killPeer(){try{conns.forEach(c=>c.close())}catch(e){}try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}peer=conn=null;conns=[];isHost=isGuest=lobbyOn=duo=false;if(pubT){clearInterval(pubT);pubT=null}DST('')}
+function mkHost(pub){if(typeof Peer==='undefined'){DST('Online play needs internet (PeerJS did not load)');return}killPeer();MYNAME=cleanName($('pname').value)||MYNAME;
+ const code=genCode();DST('Creating lobby…');const p=new Peer('iroyale-'+code,PCFG);peer=p;
+ const to=setTimeout(()=>{if(peer===p&&!lobbyOn)DST('Cannot reach the matchmaking server. Check your internet or try another network.')},12000);
+ p.on('open',()=>{clearTimeout(to);duoCode=code;lobbyOn=true;isHost=true;duo=true;PUBLIC=pub;me=0;LOBT=40;
+  enterPre((Math.random()*4294967296)>>>0,'host').then(()=>{if(pub){mmAnnounce();pubT=setInterval(mmAnnounce,6000)}})});
+ p.on('connection',acceptConn);
+ p.on('error',e=>{if(e.type=='unavailable-id'){try{p.destroy()}catch(x){}mkHost(pub)}else DST('Lobby error: '+e.type)})}
+function acceptConn(c){if(!worldReady){setTimeout(()=>acceptConn(c),400);return}
+ const go=()=>{if(phase!='pre'||REM.length+1>=MAXH){try{c.send({t:'full'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);return}
+  c.pid=nextPid++;conns.push(c);try{c.send({t:'hello',pid:c.pid,seed:worldSeed,mode:MODE,lobt:r1(LOBT)})}catch(e){}};
+ if(c.open)go();else c.on('open',go);
+ c.on('data',m=>onData(m,c));c.on('close',()=>dropConn(c));c.on('error',()=>dropConn(c))}
+function dropConn(c){const i=conns.indexOf(c);if(i<0)return;conns.splice(i,1);const r=c.ent;if(!r)return;
+ if(phase=='pre'){removeRemote(r);bcRoster()}else{r.alive=false;r.mesh.visible=false;feed(r.name+' disconnected');checkEnd()}}
+function joinById(code){code=String(code||'').trim().toUpperCase();if(code.length<4)return DST('Pick a match or type a code first');
+ if(typeof Peer==='undefined')return DST('Online play needs internet (PeerJS did not load)');
+ killPeer();MYNAME=cleanName($('pname').value)||MYNAME;DST('Connecting…');const p=new Peer(undefined,PCFG);peer=p;let opened=false;
+ setTimeout(()=>{if(peer===p&&!opened)DST('Cannot reach the matchmaking server. Check your internet or try another network.')},12000);
+ p.on('open',()=>{opened=true;DST('Found the server, connecting to the match…');const c=p.connect('iroyale-'+code,{serialization:'json',reliable:true});conn=c;
+  setTimeout(()=>{if(conn===c&&!c.open)DST('Could not connect. Double-check the match, or try a different Wi-Fi / phone hotspot.')},20000);
+  c.on('open',()=>{isGuest=true;duo=true;DST('Connected! Waiting for the host…')});c.on('data',m=>onData(m,null));c.on('close',onHostGone);c.on('error',onHostGone)});
+ p.on('error',e=>DST(e.type=='peer-unavailable'?'That match is gone (no lobby with that code)':'Connection error: '+e.type))}
+function onHostGone(){if(phase=='menu'){killPeer();DST('The host closed the lobby');return}paused=true;$('pause').textContent='HOST DISCONNECTED';$('pause').classList.remove('hide')}
+$('mkd').onclick=()=>mkHost(false);$('mmc').onclick=()=>mkHost(true);$('jnd').onclick=()=>joinById($('jc').value);
+$('mmm').onclick=()=>{MODE=MODE=='solos'?'duos':'solos';$('mmm').textContent='MODE: '+MODE.toUpperCase()};
+$('mmr').onclick=mmRefresh;$('mmq').onclick=quickMatch;
+$('play').onclick=()=>{MYNAME=cleanName($('pname').value)||MYNAME;killPeer();MODE='solos';me=0;LOBT=10;enterPre((Math.random()*4294967296)>>>0,'solo')};
+$('prego').onclick=()=>{if(!isGuest)LOBT=0};
+$('preleave').onclick=()=>{try{killPeer()}catch(e){}location.reload()};
+addEventListener('beforeunload',()=>{if(isHost&&PUBLIC&&phase=='pre')mmPub({g:'izx1',id:duoCode,x:1})});
+mmRefresh();setInterval(()=>{if(phase=='menu'&&!$('lobby').classList.contains('hide')&&!peer)mmRefresh()},6000);
+// --- remote human players
+function addRemote(pid,name,team){const ally=MODE=='duos'&&team==teamOf(me),px=PIS.x+rr(-9,9),pz=PIS.z+rr(-9,9);
+ const r={isRem:1,pid,name,team,ally,x:px,y:PIS.y,z:pz,tx:px,ty:PIS.y,tz:pz,tf:0,fy:0,ph:0,hp:100,sh:0,alive:true,kills:0,wk:'ar',rar:0,glide:false,crouch:false,moving:false,init:0,inbus:false,conn:null};
+ r.mesh=mkChar(ally?0x39e07a:[0xff8a3a,0xc05aff,0xffd23a,0x3affd6,0xff5a8a,0xa0ff3a,0x8a8aff][pid%7]);scene.add(r.mesh);const tc=mkChute();tc.visible=false;r.mesh.add(tc);r.chute=tc;r.mesh.add(nameTag(name,ally?'#7dffa8':'#ffffff'));setGun(r);tag(r);ents.push(r);REM.push(r);if(ally)TM=r;return r}
+function removeRemote(r){r.alive=false;scene.remove(r.mesh);let i=ents.indexOf(r);if(i>=0)ents.splice(i,1);i=REM.indexOf(r);if(i>=0)REM.splice(i,1);if(TM===r)TM=null;botParts=botParts.filter(o=>o.userData.ent!==r)}
+function bcRoster(){if(!isHost)return;send({t:'roster',lt:r1(LOBT),r:[[0,MYNAME]].concat(REM.map(r=>[r.pid,r.name]))})}
+function applyRoster(m){if(!gst()||!PIS)return;LOBT=m.lt;const ids=new Set();for(const q of m.r){ids.add(q[0]);if(q[0]==me)continue;if(!REM.find(r=>r.pid==q[0]))addRemote(q[0],cleanName(q[1])||'Player',teamOf(q[0]))}
+ for(const r of REM.slice())if(!ids.has(r.pid))removeRemote(r)}
+// --- pre-game island and the battle bus
+function mkPreIsland(){PIS={x:4300,z:4300,y:3,r:40};const g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c});
+ const sand=new THREE.Mesh(new THREE.CylinderGeometry(48,56,10,40),L(0xe3cf9a));sand.position.set(PIS.x,PIS.y-5.1,PIS.z);g.add(sand);
+ const grass=new THREE.Mesh(new THREE.CylinderGeometry(40,42,.6,40),L(0x4fae3a));grass.position.set(PIS.x,PIS.y-.3,PIS.z);g.add(grass);
+ for(let i=0;i<18;i++){const a=i/18*6.283,rd=31+(i%3)*3,x=PIS.x+Math.cos(a)*rd,z=PIS.z+Math.sin(a)*rd,t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,6,6),L(0x7a5230)),l=new THREE.Mesh(new THREE.ConeGeometry(2.6,5,7),L(0x2f8f3a));t.position.set(x,PIS.y+3,z);l.position.set(x,PIS.y+8,z);t.castShadow=l.castShadow=true;g.add(t,l)}
+ const b=mkBus(true);b.position.set(PIS.x,PIS.y+1.4,PIS.z-14);b.rotation.y=.6;g.add(b);scene.add(g);
+ addBox({x0:PIS.x-40,x1:PIS.x+40,z0:PIS.z-40,z1:PIS.z+40,y0:PIS.y-10,y1:PIS.y,walk:1})}
+function mkBus(fly){const g=new THREE.Group(),M=c=>new THREE.MeshLambertMaterial({color:c}),add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+ add(new THREE.BoxGeometry(5,2.6,13),M(0x2f86e8),0,1.9,0);add(new THREE.BoxGeometry(5.1,1.2,7),M(0xdfeeff),0,3.5,-.5);add(new THREE.BoxGeometry(4.6,.5,12),M(0x1c5fb0),0,4.3,0);add(new THREE.BoxGeometry(4.2,1.8,3),M(0x2f86e8),0,1.4,-7.2);
+ for(const sx of[-2.6,2.6])for(const z of[-4.5,4.5]){const w=add(new THREE.CylinderGeometry(1,1,.7,14),M(0x222a38),sx,.8,z);w.rotation.z=Math.PI/2}
+ if(fly){const bl=add(new THREE.SphereGeometry(9,20,14),M(0x3aa8f0),0,20,0);bl.scale.y=1.15;const wb=add(new THREE.SphereGeometry(9.1,20,8,0,6.2832,1.95,1.1),M(0xf4f8ff),0,20,0);wb.scale.y=1.15;
+  for(const[sx,sz]of[[-1.8,-4],[1.8,-4],[-1.8,4],[1.8,4]])add(new THREE.CylinderGeometry(.08,.08,5.2,5),M(0x333333),sx,7.2,sz)}
+ g.scale.setScalar(1.3);return g}
+const busPos=t=>({x:BUS.sx+BUS.dx*BUS.speed*t,z:BUS.sz+BUS.dz*BUS.speed*t});
+function updBus(){if(!BUS||!busMesh)return;const bp=busPos(busT);busMesh.position.set(bp.x,BUS.alt,bp.z);busMesh.rotation.y=Math.atan2(-BUS.dx,-BUS.dz);busMesh.visible=busT<BUS.dur+4}
+function busRide(dt){const bp=busPos(busT);P.x=bp.x;P.z=bp.z;P.y=BUS.alt-4;P.vy=0;P.glide=true;P.mesh.visible=false;
+ const cp=Math.cos(P.pitch),dist=48;cam.position.set(bp.x+Math.sin(P.yaw)*cp*dist,BUS.alt+8+Math.sin(P.pitch)*dist,bp.z+Math.cos(P.yaw)*cp*dist);cam.lookAt(bp.x,BUS.alt+6,bp.z);cam.fov+=(72-cam.fov)*Math.min(1,dt*10);cam.updateProjectionMatrix();
+ P.pitch=cl(P.pitch,-.3,1.2);if(busT>=BUS.dur||(busT>=5&&(keys.Space||GP.jump)))dropMe()}
+function dropMe(){const bp=busPos(Math.min(busT,BUS.dur));P.inbus=false;P.glide=true;P.x=bp.x;P.z=bp.z;P.y=BUS.alt-4;P.vy=0;P.mesh.visible=true;P.chute.visible=true;P.yaw=Math.atan2(-BUS.dx,-BUS.dz);P.pitch=.25;feed('Glide down with WASD — land near a house and loot!')}
+function spawnBots(nb){const hostSim=!gst();NB=nb;
+ for(let i=0;i<nb;i++){const b={isBot:1,bi:i,name:NAMES[i%NAMES.length]+(i>=NAMES.length?(i/NAMES.length|0)+1:''),x:BUS.sx,z:BUS.sz,y:BUS.alt,tx:BUS.sx,ty:BUS.alt,tz:BUS.sz,tf:0,yaw:0,fy:0,ph:0,hp:100,sh:hostSim&&R()<.3?25:0,alive:true,kills:0,wk:WK[(R()*4)|0],rar:rarRoll(),cd:R(),th:R(),sd:R()<.5?1:-1,wp:null,en:null,ed:99,lx:BUS.sx,lz:BUS.sz,init:hostSim?1:0,loot:0,rt:0,mode:'c',mt:0,glide:true,inbus:true,dropT:hostSim?rr(2.5,BUS.dur-10):0,tgx:0,tgz:0};
+  b.mesh=mkChar(BCOL[i%BCOL.length]);const ch=mkChute();b.mesh.add(ch);b.chute=ch;b.mesh.visible=false;scene.add(b.mesh);tag(b);setGun(b);b.mesh.traverse(o=>{if(o.isMesh)botParts.push(o)});ents.push(b);bots.push(b)}}
+// --- lobby flow: pre-game island -> countdown -> battle bus
+async function enterPre(seed,role){worldSeed=seed;$('lobby').classList.add('hide');$('load').classList.remove('hide');
+ try{await buildWorld(seed)}catch(e){$('lt').textContent='Failed to load (need internet for three.js): '+e.message;return}
+ MATS=[new THREE.MeshLambertMaterial({map:tex('#c89a5a','#8f6a35',6)}),new THREE.MeshLambertMaterial({map:tex('#a8a8a2','#7a7a74',5)}),new THREE.MeshLambertMaterial({map:tex('#a9bdd0','#6f8296',3),shininess:90})];gmat=null;
+ $('load').classList.add('hide');$('hud').classList.remove('hide');$('hud').classList.add('pre');$('pre').classList.remove('hide');$('prego').style.display=role=='guest'?'none':'';
+ phase='pre';started=true;worldReady=true;if(!loopOn){loopOn=true;loop()}
+ if(role=='guest')send({t:'name',name:MYNAME});
+ for(const q of inQ.splice(0))onData(q[0],q[1]);
+ feed(role=='solo'?'Get ready — the battle bus is coming!':'You are on the pre-game island. The match starts soon!')}
+function lobbyTick(dt){if(!gst()){LOBT-=dt;if(isHost){rosterT-=dt;if(rosterT<=0){rosterT=1;bcRoster()}if(REM.length+1>=MAXH&&LOBT>5)LOBT=5}if(LOBT<=0)startGo()}else LOBT=Math.max(0,LOBT-dt);
+ const t=Math.max(0,Math.ceil(LOBT)),hum=1+REM.length;$('pret').textContent='MATCH STARTS IN 0:'+String(t).padStart(2,'0');
+ $('prep').textContent=(duo?'Players: '+hum+'/'+MAXH+' · '+(MODE=='duos'?'DUOS':'SOLOS')+' · ':'')+'bots fill the rest ('+(200-hum)+' bots)';
+ $('pren').textContent=duo?('You: '+P.name+(REM.length?'  |  Others: '+REM.map(r=>r.name+(r.ally?' (duo)':'')).join(', '):'')+(isHost&&!PUBLIC?'  |  Code: '+duoCode:'')):''}
+function startGo(){if(phase!='pre')return;const nb=200-(1+REM.length);send({t:'go',nb});if(isHost&&PUBLIC){mmPub({g:'izx1',id:duoCode,x:1});if(pubT){clearInterval(pubT);pubT=null}}beginMatch(nb)}
+function beginMatch(nb){if(phase!='pre')return;phase='play';busT=0;$('pre').classList.add('hide');$('hud').classList.remove('pre');spawnBots(nb);
+ P.inbus=true;P.glide=true;P.yaw=Math.atan2(-BUS.dx,-BUS.dz);P.pitch=.35;
+ for(const r of REM){r.inbus=true;r.glide=true;if(!r.ally)r.mesh.traverse(o=>{if(o.isMesh)botParts.push(o)})}
+ storm.t=ST[1][1];busMesh.visible=true;feed('The battle bus is flying over the island!')}
+// --- networking: messages
+function applyGuestPos(c,m){const e=c.ent;if(!e||!e.alive)return;const a=m.a;e.tx=a[0];e.ty=a[1];e.tz=a[2];e.tf=a[3];if(!e.init){e.init=1;e.x=a[0];e.y=a[1];e.z=a[2];e.fy=a[3]}
+ const w=WK[a[4]];if(w&&w!==e.wk){e.wk=w;setGun(e)}e.glide=!!a[5];e.crouch=!!a[6];e.inbus=!!a[7];
+ if(m.tr&&m.tr.length){drawTr(m.tr);for(const t of m.tr)if(outTr.length<120)outTr.push(t)}}
+function applySnap(m){if(!gst()||!P||phase=='menu')return;
+ if(m.bt!=null&&Math.abs(m.bt-busT)>.5)busT=m.bt;
  m.b.forEach((a,i)=>{const b=bots[i];if(!b)return;
   if(!a){if(b.alive){b.alive=false;b.mesh.visible=false;botParts=botParts.filter(o=>o.userData.ent!==b&&!(b.gun&&o.parent===b.gun))}return}
-  b.tx=a[0];b.ty=a[1];b.tz=a[2];b.tf=a[3];b.hp=a[4];b.moving=!!a[8];
-  if(!b.init&&a[5]){b.init=1;b.x=a[0];b.y=a[1];b.z=a[2];b.fy=a[3];b.mesh.visible=true}
-  if(b.alive&&!a[5]){b.alive=false;b.mesh.visible=false;botParts=botParts.filter(o=>o.userData.ent!==b&&!(b.gun&&o.parent===b.gun))}
+  b.tx=a[0];b.ty=a[1];b.tz=a[2];b.tf=a[3];b.hp=a[4];b.moving=!!a[8];b.glide=a[9]>0;b.inbus=a[9]==2;
+  if(!b.init){b.init=1;b.x=a[0];b.y=a[1];b.z=a[2];b.fy=a[3]}
   const wk=WK[a[6]];if(wk!==b.wk||a[7]!==b.rar){b.wk=wk;b.rar=a[7];setGun(b)}});
- const s=m.st;Object.assign(storm,{cx:s[0],cz:s[1],r:s[2],st:s[3]?'shrink':'wait',t:s[4],i:s[5],tx:s[6],tz:s[7],tr:s[8]});
+ const s2=m.st;Object.assign(storm,{cx:s2[0],cz:s2[1],r:s2[2],st:s2[3]?'shrink':'wait',t:s2[4],i:s2[5],tx:s2[6],tz:s2[7],tr:s2[8]});
  const g=m.g,old=P.hp;P.hp=g[0];P.sh=g[1];P.kills=g[3];if(P.hp<old-.5&&P.alive){$('vig').style.opacity=.9;setTimeout(()=>$('vig').style.opacity=0,200)}
- const h=m.h;if(TM){TM.tx=h[0];TM.ty=h[1];TM.tz=h[2];TM.tf=h[3];if(!TM.init){TM.init=1;TM.x=h[0];TM.y=h[1];TM.z=h[2];TM.fy=h[3]}const w=WK[h[4]];if(w&&w!==TM.wk){TM.wk=w;setGun(TM)}TM.glide=!!h[5];TM.crouch=!!h[6];
-  if(TM.alive&&!h[7]){TM.alive=false;TM.mesh.visible=false}}
+ if(m.pl)for(const q of m.pl){if(q[0]==me)continue;const r=REM.find(x=>x.pid==q[0]);if(!r)continue;
+  r.tx=q[1];r.ty=q[2];r.tz=q[3];r.tf=q[4];if(!r.init){r.init=1;r.x=q[1];r.y=q[2];r.z=q[3];r.fy=q[4]}const w=WK[q[5]];if(w&&w!==r.wk){r.wk=w;setGun(r)}r.glide=!!q[6];r.crouch=!!q[7];r.inbus=!!q[9];
+  if(r.alive&&!q[8]){r.alive=false;r.mesh.visible=false;botParts=botParts.filter(o=>o.userData.ent!==r)}}
  if(m.pb)m.pb.forEach((a,i)=>{const p=peters[i];if(!p)return;if(!a){if(p.alive){p.alive=false;p.mesh.visible=false;botParts=botParts.filter(o=>o.userData.ent!==p&&!(p.gun&&o.parent===p.gun))}return}
   p.tx=a[0];p.ty=a[1];p.tz=a[2];p.tf=a[3];p.moving=!!a[6];if(!p.init){p.init=1;p.x=a[0];p.y=a[1];p.z=a[2];p.fy=a[3];p.mesh.visible=true}})
  drawTr(m.tr)}
-function sendSnap(){const m={t:'s',b:bots.map(b=>b.alive?[r1(b.x),r1(b.y),r1(b.z),r2(b.fy),Math.ceil(b.hp),1,WK.indexOf(b.wk),b.rar,b.moving?1:0]:0),
-  st:[r1(storm.cx),r1(storm.cz),r1(storm.r),storm.st=='shrink'?1:0,r1(storm.t),storm.i,r1(storm.tx||0),r1(storm.tz||0),r1(storm.tr||0)],
-  g:[Math.ceil(TM.hp),Math.ceil(TM.sh),TM.alive?1:0,TM.kills],h:[r1(P.x),r1(P.y),r1(P.z),r2(P.fy),WK.indexOf(P.wk),P.glide?1:0,P.crouch?1:0,P.alive?1:0],tr:outTr,pb:peters.map(p=>p.alive?[r1(p.x),r1(p.y),r1(p.z),r2(p.fy),Math.ceil(p.hp+p.sh),1,p.moving?1:0]:0)};outTr=[];send(m)}
-function sendPos(){if(!P.alive){outTr=[];return}send({t:'p',a:[r1(P.x),r1(P.y),r1(P.z),r2(P.fy),WK.indexOf(P.wk),P.glide?1:0,P.crouch?1:0],tr:outTr});outTr=[]}
-function netTick(dt){if(!duo)return;if(isHost){snapT-=dt;if(snapT<=0){snapT=1/12;sendSnap()}}else{posT-=dt;if(posT<=0){posT=1/20;sendPos()}}}
+function sendSnap(){const b=bots.map(q=>q.alive?[r1(q.x),r1(q.y),r1(q.z),r2(q.fy),Math.ceil(q.hp),1,WK.indexOf(q.wk),q.rar,q.moving?1:0,q.inbus?2:(q.glide?1:0)]:0),
+  st=[r1(storm.cx),r1(storm.cz),r1(storm.r),storm.st=='shrink'?1:0,r1(storm.t),storm.i,r1(storm.tx||0),r1(storm.tz||0),r1(storm.tr||0)],
+  pb=peters.map(p=>p.alive?[r1(p.x),r1(p.y),r1(p.z),r2(p.fy),Math.ceil(p.hp+p.sh),1,p.moving?1:0]:0),
+  pl=[[0,r1(P.x),r1(P.y),r1(P.z),r2(P.fy),WK.indexOf(P.wk),P.glide?1:0,P.crouch?1:0,P.alive?1:0,P.inbus?1:0]].concat(REM.map(r=>[r.pid,r1(r.x),r1(r.y),r1(r.z),r2(r.fy),WK.indexOf(r.wk),r.glide?1:0,r.crouch?1:0,r.alive?1:0,r.inbus?1:0])),tr=outTr;outTr=[];
+ for(const c of conns){const r=c.ent;if(!r||!c.open)continue;try{c.send({t:'s',b,st,pb,pl,tr,bt:r1(busT),g:[Math.ceil(r.hp),Math.ceil(r.sh),r.alive?1:0,r.kills]})}catch(e){}}}
+function sendPos(){if(!P.alive){outTr=[];return}send({t:'p',a:[r1(P.x),r1(P.y),r1(P.z),r2(P.fy),WK.indexOf(P.wk),P.glide?1:0,P.crouch?1:0,P.inbus?1:0],tr:outTr});outTr=[]}
+function netTick(dt){if(!duo)return;if(isHost){snapT-=dt;if(snapT<=0){snapT=1/10;sendSnap()}}else if(isGuest){posT-=dt;if(posT<=0){posT=1/15;sendPos()}}}
+function onData(m,c){if(!m||!m.t)return;
+ if(!worldReady&&m.t!='hello'&&m.t!='full'){inQ.push([m,c]);return}
+ switch(m.t){
+ case 'full':DST('That match is full or has already started.');killPeer();break;
+ case 'hello':if(isGuest&&!HELLO){HELLO=1;me=m.pid;MODE=m.mode;LOBT=m.lobt;enterPre(m.seed,'guest')}break;
+ case 'name':if(c&&!c.ent&&phase=='pre'){const r=addRemote(c.pid,cleanName(m.name)||'Player'+c.pid,teamOf(c.pid));r.conn=c;c.ent=r;bcRoster();feed(r.name+' joined the lobby')}break;
+ case 'roster':applyRoster(m);break;
+ case 'go':beginMatch(m.nb);break;
+ case 's':applySnap(m);break;
+ case 'p':if(c)applyGuestPos(c,m);break;
+ case 'dmg':{const e=c&&c.ent;if(!e||!e.alive)break;const b=m.p!=null?peters[m.p]:bots[m.i];if(b&&b.alive)hurt(b,m.a,e)}break;
+ case 'dmgp':{const e=c&&c.ent;if(!e||!e.alive)break;const t=m.pid==0?P:REM.find(r=>r.pid==m.pid);if(t&&t.alive&&t.team!=e.team)hurt(t,m.a,e)}break;
+ case 'hl':{const e=c&&c.ent;if(e){e.hp=Math.min(100,e.hp+(m.h||0));e.sh=Math.min(100,e.sh+(m.s||0))}}break;
+ case 'oc':{const ch=chests[m.i];if(ch&&!ch.open)openChest(ch,c&&c.ent)}break;
+ case 'co':{const ch=chests[m.i];if(ch)chestVis(ch)}break;
+ case 'pk':addPick(m.x,m.y,m.z,m.o,m.id);break;
+ case 'rp':{const p=picks.find(q=>q.id===m.id);if(p)rmPick(p,true);if(c)relay(m,c)}break;
+ case 'ch':chopTree(trees[m.i],true);if(c)relay(m,c);break;
+ case 'bd':{const a=m.a;mkPlace(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]);if(c)relay(m,c)}break;
+ case 'rb':{const p=pcs.find(q=>q.key===m.k);if(p)delPiece(p);if(c)relay(m,c)}break;
+ case 'mk':{const p=pcs.find(q=>q.key===m.k);if(p)applyMask(p,m.m);if(c)relay(m,c)}break;
+ case 'fort':fortAt(m.x,m.z,m.y);if(c)relay(m,c);break;
+ case 'tok':giveTok();break;
+ case 'pbs':makePeter(m.i,0,0,true);break;
+ case 'pbreq':if(c&&c.ent)spawnPeter(c.ent);break;
+ case 'god':if(c&&c.ent)c.ent.god=!!m.v;break;
+ case 'kall':if(c&&c.ent)killAll(c.ent);break;
+ case 'f':feed(m.m);break;
+ case 'dead':P.alive=false;P.hp=0;P.place=m.place;P.mesh.visible=false;startSpec({name:m.by,alive:false},m.place);break;
+ case 'end':finish(P.team==m.w,P.place||2);break;
+ case 'so':specOver();break;}}
 // ---------- loop ----------
-function step(dt){padPS(dt);if(paused)return;time+=dt;if(battleBus){busAge+=dt;battleBus.position.set(busStartX+Math.min(busAge*28,1500),260+Math.sin(busAge)*2,busStartZ+Math.sin(busAge*.12)*28);battleBus.rotation.y=Math.PI/2;if(busAge>55)battleBus.visible=false}
- if(HK.mats)P.res[0]=P.res[1]=P.res[2]=9999;if(P.alive){autoPilot(dt);upP(dt);if(ed&&(mouse[0]||GP.fire))edHover()}else specCam(dt);
- if(gst()){for(const b of bots)if(b.alive&&b.init){remoteUpd(b,dt);b.mesh.visible=Math.hypot(b.x-P.x,b.z-P.z)<340}}else for(const b of bots)if(b.alive)botAI(b,dt);
- if(gst()){for(const p of peters)if(p.alive)remoteUpd(p,dt)}else for(const p of peters)if(p.alive)peterAI(p,dt);
- if(TM&&TM.alive)remoteUpd(TM,dt);
- stormUp(dt);netTick(dt);if(build&&!ed)updGhost();if(build&&!ed&&EDITON&&P.alive)simpPrev();else clrPrev();
+function step(dt){padPS(dt);if(paused)return;time+=dt;if(HK.mats)P.res[0]=P.res[1]=P.res[2]=9999;
+ if(phase=='play'){busT+=dt;updBus()}
+ if(P.alive){autoPilot(dt);if(P.inbus)busRide(dt);else upP(dt);if(ed&&(mouse[0]||GP.fire))edHover()}else specCam(dt);
+ if(phase=='pre')lobbyTick(dt);
+ else{
+  if(gst()){for(const b of bots)if(b.alive&&b.init){remoteUpd(b,dt);b.mesh.visible=!b.inbus&&Math.hypot(b.x-P.x,b.z-P.z)<340}}else for(const b of bots)if(b.alive)botAI(b,dt);
+  if(gst()){for(const p of peters)if(p.alive)remoteUpd(p,dt)}else for(const p of peters)if(p.alive)peterAI(p,dt)}
+ for(const r of REM)if(r.alive)remoteUpd(r,dt);
+ if(phase=='play')stormUp(dt);
+ netTick(dt);if(build&&!ed)updGhost();if(build&&!ed&&EDITON&&P.alive)simpPrev();else clrPrev();
  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){scene.remove(t.l);t.l.geometry.dispose();tracers.splice(i,1)}}
  for(const p of picks)p.w.rotation.y+=dt*2;for(const c of clouds){c.position.x+=dt*3;if(c.position.x>900)c.position.x=-900}
  water.position.y=Math.sin(time)*.05;sun.position.set(P.x+120,P.y+200,P.z+70);sun.target.position.set(P.x,P.y,P.z);sky.position.copy(cam.position);ui()}
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());if(started&&!ended)step(dt);if(ren)ren.render(scene,cam)}
-async function startMatch(seed,sx,sz){duo=isHost?partner:isGuest;NB=duo?198:199;$('lobby').classList.add('hide');$('load').classList.remove('hide');
- try{await buildWorld(seed,sx,sz)}catch(e){$('lt').textContent='Failed to load (need internet for three.js): '+e.message;return}
- MATS=[new THREE.MeshLambertMaterial({map:tex('#c89a5a','#8f6a35',6)}),new THREE.MeshLambertMaterial({map:tex('#a8a8a2','#7a7a74',5)}),new THREE.MeshLambertMaterial({map:tex('#a9bdd0','#6f8296',3),shininess:90})];gmat=null;
- battleBus=makeBattleBus();busStartX=sx;busStartZ=sz;busAge=0;battleBus.position.set(sx,260,sz);scene.add(battleBus);
- if(duo&&isHost&&!gReady){$('lt').textContent='Waiting for your partner to finish loading…';await new Promise(r=>readyRes=r)}
- if(duo&&isGuest)send({t:'ready'});
- $('load').classList.add('hide');$('hud').classList.remove('hide');started=true;loop();feed('The Zaynite Battle Bus is airborne — press Space to drop!')}
-$('play').onclick=()=>{if(publicMatch){DST('Public matches launch automatically after the 40-second countdown.');return}
- if(isGuest){DST('Only the host can start - waiting for them…');return}
- if(lobbyOn&&!partner){DST('Waiting for your partner to join…');return}
- const seed=(Math.random()*4294967296)>>>0,sx=rr(-1200,1200),sz=rr(-1200,1200);
- if(lobbyOn&&partner)send({t:'start',seed,sx,sz});startMatch(seed,sx,sz)};
 addEventListener('keydown',e=>{keys[e.code]=true;if(!started||ended)return;if(spec){if(e.code=='Enter')location.reload();if(e.code=='ArrowRight')specNext(1);if(e.code=='ArrowLeft')specNext(-1);return}if(e.code=='Space')e.preventDefault();
  if(e.code=='Tab'){e.preventDefault();if((TABB||QAIM)&&!e.repeat)togBuild()}
  if(e.code=='KeyQ'&&!QAIM)togBuild();
@@ -732,7 +653,7 @@ let EDITON=true,ed=null,lastW=0;const GP={x:0,z:0,fire:0,aim:0,jump:0,crouch:0,s
 function cycWeap(d){const o=WK.filter(k=>P.inv[k]);if(o.length<2)return feed('Only one weapon — loot chests for more');P.wk=o[(o.indexOf(P.wk)+d+o.length)%o.length];P.rel=0;setGun(P);feed('Switched to '+W[P.wk].n)}
 function cycMat(d){bm=(bm+d+3)%3;ghostKey='';feed('Build material: '+MN[bm])}
 function cycPiece(d){bt=(bt+d+4)%4;ghostKey=''}
-function togBuild(){if(P.glide)return;if(ed)edCancel();build=!build;P.gun.visible=!build;ghostKey='';if(!build&&ghost){scene.remove(ghost);ghost=null}}
+function togBuild(){if(P.glide||phase!='play')return;if(ed)edCancel();build=!build;P.gun.visible=!build;ghostKey='';if(!build&&ghost){scene.remove(ghost);ghost=null}}
 function pollPad(dt){let p=null;const gs=navigator.getGamepads?navigator.getGamepads():[];for(const q of gs)if(q&&q.connected){p=q;break}
  if(!p){GP.on=GP.x=GP.z=GP.fire=GP.aim=GP.jump=GP.crouch=0;return}GP.on=1;
  const dz=v=>Math.abs(v)<.15?0:v,b=i=>!!(p.buttons[i]&&p.buttons[i].pressed),ax=i=>dz(p.axes[i]||0),eg=(i,f)=>{const n=b(i);if(n&&!pb[i])f();pb[i]=n};
